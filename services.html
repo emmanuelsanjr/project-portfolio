@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Data Analytics Services</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Syne:wght@400;500;600;700;800&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:       #080a10;
+  --bg2:      #0c0f18;
+  --bg3:      #10141f;
+  --card:     #0e1120;
+  --teal:     #00e5c3;
+  --teal-dim: rgba(0,229,195,0.12);
+  --teal-glow:rgba(0,229,195,0.06);
+  --gold:     #f0c060;
+  --gold-dim: rgba(240,192,96,0.10);
+  --white:    #f0f2f8;
+  --muted:    #4a5270;
+  --muted2:   #7a84a8;
+  --border:   rgba(240,242,248,0.06);
+  --border2:  rgba(0,229,195,0.15);
+}
+
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+
+body {
+  font-family:'Syne', sans-serif;
+  background: var(--bg);
+  color: var(--white);
+  overflow-x: hidden;
+  cursor: none;
+}
+
+/* ── CUSTOM CURSOR ── */
+.cursor {
+  position: fixed; pointer-events:none; z-index:9999;
+  width:12px; height:12px; border-radius:50%;
+  background: var(--teal);
+  transform: translate(-50%,-50%);
+  transition: transform 0.08s, width 0.2s, height 0.2s, opacity 0.2s;
+  mix-blend-mode: screen;
+}
+.cursor-ring {
+  position:fixed; pointer-events:none; z-index:9998;
+  width:36px; height:36px; border-radius:50%;
+  border: 1px solid rgba(0,229,195,0.4);
+  transform: translate(-50%,-50%);
+  transition: transform 0.18s ease, width 0.25s, height 0.25s, opacity 0.25s;
+}
+.cursor-ring.hover { width:60px; height:60px; opacity:0.5; border-color: var(--teal); }
+
+/* ── NOISE GRAIN ── */
+body::before {
+  content:'';position:fixed;inset:0;z-index:998;pointer-events:none;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='0.035'/%3E%3C/svg%3E");
+  opacity: 0.6;
+}
+
+/* ── BACKGROUND GLOW ORBS ── */
+.orb {
+  position: fixed; border-radius: 50%; pointer-events:none; z-index:0;
+  filter: blur(80px); opacity: 0.4;
+  animation: driftOrb 18s ease-in-out infinite alternate;
+}
+.orb1 { width:500px;height:500px;top:-100px;right:-100px;background:radial-gradient(circle,rgba(0,229,195,.15),transparent 70%); }
+.orb2 { width:400px;height:400px;bottom:200px;left:-80px;background:radial-gradient(circle,rgba(240,192,96,.1),transparent 70%); animation-delay:-9s; }
+.orb3 { width:300px;height:300px;top:50%;right:20%;background:radial-gradient(circle,rgba(0,229,195,.07),transparent 70%); animation-delay:-4s; }
+@keyframes driftOrb { from{transform:translate(0,0) scale(1)} to{transform:translate(30px,40px) scale(1.1)} }
+
+/* ── NAV ── */
+nav {
+  background: var(--navy-mid);       /* Matches your dark theme */
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 10px 18px;                /* Balanced top/bottom padding */
+}
+
+.menu {
+  display: flex;                     /* Aligns links side-by-side */
+  justify-content: right;           /* Centers the links horizontally across the screen */
+  list-style: none;                  /* Removes the bullet points */
+  gap: 22px;                         /* Clean spacing between options */
+  margin: 0;
+  padding: 0;
+}
+
+.menu li a {
+  color: var(--white);               /* Crisp white text color */
+  text-decoration: none;             /* Removes the default underline */
+  font-family: 'Barlow', sans-serif;
+  font-size: 0.82rem;
+  font-weight: 500;
+  text-transform: uppercase;         /* Fits the executive dashboard look */
+  letter-spacing: .03em;
+  transition: color 0.2s ease;
+}
+
+.menu li a:hover {
+  color: #93c5fd;                    /* Changes to a soft accent blue on hover */
+}
+
+/* ── SERVICES SECTION ── */
+.services {
+  position:relative; z-index:1;
+  padding: 130px 60px 100px;
+  min-height: 100vh;
+}
+
+.services-header {
+  display: grid;
+  grid-template-columns: 1.3fr 0.7fr;
+  gap: 100px;
+  align-items: center;
+  margin-bottom: 90px;
+}
+@keyframes fadeUp {
+  to { opacity:1; transform:translateY(0); }
+}
+
+.label-tag {
+  display: inline-flex; align-items:center; gap:10px;
+  font-family:'JetBrains Mono',monospace;
+  font-size:1.3rem; letter-spacing:.15em; color:var(--teal);
+  font-weight: 700; text-transform: uppercase;
+  margin-bottom: 18px;
+}
+.label-tag::before {
+  width: 50px;
+  height: 2px;
+  background: var(--teal);
+  box-shadow: 0 0 10px var(--teal);
+}
+
+.services-title {
+  font-family:'Instrument Serif', serif;
+  font-size: clamp(3.2rem, 5vw, 5rem);
+}
+.services-title em {
+  font-style:italic; color: var(--teal);
+  text-shadow: 0 0 40px rgba(0,229,195,0.3);
+}
+.services-title .gold { color: var(--gold); }
+
+.services-desc {
+  font-size: 1.2rem;
+  line-height: 2;
+  color: var(--white);
+  max-width: 520px;
+  border-left: 2px solid var(--teal);
+  padding-left: 30px;
+  align-self: center;
+  font-weight: 400;
+}
+
+/* ── GRID ── */
+.services-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 16px;
+  background: rgba(255,255,255,0.12);
+  border-radius: 16px;
+  overflow: hidden;
+  position: relative;
+}
+}
+}
+
+/* Scanning line animation */
+.services-grid::before {
+  content:''; position:absolute;
+  top:0; left:0; right:0; height:2px; z-index:10;
+  background: linear-gradient(90deg, transparent 0%, var(--teal) 50%, transparent 100%);
+  opacity:0.5;
+  animation: scanLine 4s ease-in-out infinite;
+}
+@keyframes scanLine {
+  0%   { top: 0%;   opacity:0; }
+  10%  { opacity:0.5; }
+  90%  { opacity:0.5; }
+  100% { top: 100%; opacity:0; }
+}
+
+.service-card {
+  grid-column: span 2;
+  background: var(--card);
+  padding: 55px 40px 50px;
+  position: relative;
+  overflow: hidden;
+  transition: background .3s;
+
+  border: 1px solid rgba(255,255,255,0.35);
+  border-radius: 16px;
+}
+.service-card:nth-child(1){animation-delay:.15s}
+.service-card:nth-child(2){animation-delay:.25s}
+.service-card:nth-child(3){animation-delay:.35s}
+.service-card:nth-child(4),
+.service-card:nth-child(5) {
+  grid-column: span 3;
+}
+
+/* corner glow on hover */
+.service-card::before {
+  content:''; position:absolute;
+  top:-60px; right:-60px;
+  width:160px; height:160px; border-radius:50%;
+  background: radial-gradient(circle, var(--teal-dim), transparent 70%);
+  opacity:0; transition: opacity .4s;
+}
+.service-card:hover { background: var(--bg3); }
+.service-card:hover::before { opacity:1; }
+
+/* bottom accent line */
+.service-card::after {
+  content:''; position:absolute;
+  bottom:0; left:0; right:0; height:1.5px;
+  background: linear-gradient(90deg, var(--teal), var(--gold));
+  transform: scaleX(0); transform-origin: left;
+  transition: transform .5s cubic-bezier(.16,1,.3,1);
+}
+.service-card:hover::after { transform: scaleX(1); }
+
+/* featured card */
+.service-card.featured {
+  background: linear-gradient(135deg, #0a1a22 0%, #081814 100%);
+}
+.service-card.featured::before {
+  background: radial-gradient(circle, rgba(0,229,195,.18), transparent 65%);
+}
+
+.sc-index {
+  font-family:'JetBrains Mono',monospace;
+  font-size:.58rem; letter-spacing:.12em;
+  color: rgba(255,255,255,.12); margin-bottom:28px;
+}
+.sc-icon-wrap {
+  width:52px; height:52px; border-radius:12px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:1.4rem; margin-bottom:22px;
+  background: var(--teal-dim);
+  border: 1px solid var(--border2);
+  position:relative;
+  transition: box-shadow .3s, transform .3s;
+}
+.service-card:hover .sc-icon-wrap {
+  box-shadow: 0 0 20px rgba(0,229,195,.2);
+  transform: scale(1.06);
+}
+.service-card.featured .sc-icon-wrap {
+  background: rgba(0,229,195,.15);
+  border-color: rgba(0,229,195,.25);
+  box-shadow: 0 0 16px rgba(0,229,195,.12);
+}
+.sc-title {
+  font-family:'Instrument Serif', serif;
+  font-size: 1.7rem;
+  font-weight:400;
+  letter-spacing:-.01em;
+  line-height:1.25;
+  color: var(--white);
+  margin-bottom:16px;
+}
+}
+.sc-desc {
+  font-size:1rem;
+  line-height:1.9;
+  color: var(--muted2);
+  margin-bottom:28px;
+
+}
+.sc-tags { display:flex; flex-wrap:wrap; gap:5px; }
+.sc-tag {
+  font-family:'JetBrains Mono',monospace;
+  font-size:.6rem; letter-spacing:.07em;
+  padding:3px 9px; border-radius:4px;
+  background: rgba(255,255,255,0.03);
+  color: var(--muted); border:1px solid var(--border);
+  transition: color .2s, border-color .2s, background .2s;
+}
+.service-card:hover .sc-tag {
+  border-color: var(--border2); color: var(--teal);
+  background: var(--teal-dim);
+}
+.service-card.featured .sc-tag {
+  border-color: var(--border2);
+  color: var(--teal); background: var(--teal-dim);
+}
+.sc-arrow {
+  position:absolute; top:36px; right:36px;
+  width:32px; height:32px; border-radius:50%;
+  border: 1px solid var(--border);
+  display:flex; align-items:center; justify-content:center;
+  font-size:.8rem; color: rgba(255,255,255,.15);
+  transition: all .3s;
+}
+.service-card:hover .sc-arrow {
+  border-color: var(--teal);
+  color: var(--teal);
+  transform: rotate(45deg);
+  box-shadow: 0 0 12px rgba(0,229,195,.2);
+}
+
+/* ── PROCESS ── */
+.process {
+  position:relative; z-index:1;
+  padding: 90px 60px 100px;
+  background: var(--bg2);
+  border-top: 1px solid var(--border);
+}
+.process-header {
+  text-align:center; margin-bottom:72px;
+  opacity:0; transform:translateY(20px);
+  transition: opacity .7s, transform .7s;
+}
+.process-header.visible { opacity:1; transform:none; }
+
+.process-title {
+  font-family:'Instrument Serif',serif;
+  font-size: clamp(2rem,3.5vw,3rem);
+  font-weight:400; letter-spacing:-.02em;
+  color: var(--white); margin-top:14px;
+}
+.process-title span { color: var(--gold); font-style:italic; }
+
+.steps-grid {
+  display:grid; grid-template-columns:repeat(4,1fr);
+  gap:10px; background:var(--border);
+  border:1px solid var(--border); border-radius:12px;
+  overflow:hidden;
+}
+.step {
+  background: var(--card);
+  padding: 44px 28px;
+  text-align:center;
+  position:relative; overflow:hidden;
+  transition: background .25s;
+  opacity:0; transform:translateY(20px);
+  transition: opacity .6s, transform .6s, background .25s;
+  border: 1px solid rgba(255,255,255,0.35);
+  border-radius: 16px;
+}
+.step.visible { opacity:1; transform:none; }
+.step:nth-child(1){transition-delay:.05s}
+.step:nth-child(2){transition-delay:.13s}
+.step:nth-child(3){transition-delay:.21s}
+.step:nth-child(4){transition-delay:.29s}
+.step:hover { background: var(--bg3); }
+.step::after {
+  content:''; position:absolute;
+  bottom:0; left:0; right:0; height:1.5px;
+  background:linear-gradient(90deg, var(--gold), var(--teal));
+  transform:scaleX(0); transform-origin:left;
+  transition:transform .5s cubic-bezier(.16,1,.3,1);
+}
+.step:hover::after { transform:scaleX(1); }
+.step-num {
+  width:64px; height:64px; border-radius:50%;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  display:flex; align-items:center; justify-content:center;
+  font-family:'JetBrains Mono',monospace;
+  font-size:.8rem; font-weight:500; color:var(--teal);
+  margin: 0 auto 24px;
+  transition: box-shadow .3s, transform .3s;
+}
+.step:hover .step-num {
+  box-shadow: 0 0 20px rgba(0,229,195,.2), 0 0 0 4px rgba(0,229,195,.07);
+  transform: scale(1.1);
+}
+.step-title {
+  font-family:'Instrument Serif',serif;
+  font-size:1.2rem;
+  color:var(--white);
+  margin-bottom:12px;
+}
+.step-desc {
+  font-size:.92rem;
+  color:var(--muted2);
+  line-height:1.8;
+ }
+
+/* ── CTA ── */
+.cta-section {
+  position:relative; z-index:1;
+  padding: 120px 60px 130px;
+  text-align:center; overflow:hidden;
+}
+.cta-section::before {
+  content:''; position:absolute;
+  bottom:-200px; left:50%; transform:translateX(-50%);
+  width:800px; height:800px; border-radius:50%;
+  background: radial-gradient(circle, rgba(0,229,195,.05) 0%, transparent 60%);
+  pointer-events:none;
+}
+.cta-eyebrow {
+  font-family:'JetBrains Mono',monospace;
+  font-size:1.2rem; letter-spacing:.18em;
+  font-weight: 500;
+  color:var(--teal); margin-bottom:20px;
+  display:flex; align-items:center; justify-content:center; gap:10px;
+  opacity:0; transform:translateY(16px);
+  transition:opacity .6s, transform .6s;
+}
+.cta-eyebrow.visible{opacity:1;transform:none}
+.cta-eyebrow::before,.cta-eyebrow::after{content:'';width:20px;height:1px;background:var(--teal);box-shadow:0 0 6px var(--teal)}
+.cta-title {
+  font-family:'Instrument Serif',serif;
+  font-size: clamp(4.5rem, 8vw, 9rem);
+  font-weight:400; line-height:1.05; letter-spacing:-.03em;
+  color:var(--white); margin-bottom:22px;
+  opacity:0; transform:translateY(20px);
+  transition:opacity .7s .1s, transform .7s .1s;
+}
+.cta-title.visible{opacity:1;transform:none}
+.cta-title em { font-style:italic; color:var(--teal); text-shadow:0 0 50px rgba(0,229,195,.25); }
+.cta-sub {
+  font-size:.92rem; color:var(--muted2); max-width:440px;
+  margin:0 auto; line-height:1.78;
+  opacity:0; transform:translateY(16px);
+  transition:opacity .7s .2s, transform .7s .2s;
+}
+.cta-sub.visible{opacity:1;transform:none}
+
+/* ── SCROLL REVEAL ── */
+.reveal {
+  opacity:0; transform:translateY(28px);
+  transition: opacity .7s ease, transform .7s ease;
+}
+.reveal.visible { opacity:1; transform:none; }
+</style>
+</head>
+<body>
+
+<!-- Custom cursor -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- BG Orbs -->
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+<div class="orb orb3"></div>
+
+<!-- NAV -->
+<nav>
+    <div class="nav-container">
+        <ul class="menu">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="resume.html">Resume</a></li>
+            <li><a href="services.html">Services</a></li>
+            <li><a href="prjsales.html">Project Sales</a></li>
+            <li><a href="prjbts.html">Project Statistics</a></li>
+            <li><a href="certificates.html">Certificates</a></li>
+            <li><a href="contact.html">Contact</a></li>
+        </ul>
+    </div>
+</nav>
+
+<!-- SERVICES -->
+<section class="services" id="services">
+  <div class="services-header">
+    <div>
+      <div class="label-tag">WHAT I OFFER</div>
+      <h2 class="services-title">
+        Data services built<br>to <em>deliver</em> real<br>
+        <span class="gold">results</span>
+      </h2>
+    </div>
+    <p class="services-desc">
+        I help businesses turn complex data into clear insights through
+        professional dashboards, reports, and data analysis solutions that
+        drive smarter decisions.
+        </p>
+  </div>
+
+  <div class="services-grid">
+
+    <div class="service-card">
+      <div class="sc-index">// 01</div>
+      <div class="sc-arrow">↗</div>
+      <div class="sc-icon-wrap">📋</div>
+      <h3 class="sc-title">Data Cleaning &amp; Preparation</h3>
+      <p class="sc-desc">Messy spreadsheets? Duplicate rows, missing values, inconsistent formats? I'll transform your raw data into clean, analysis-ready datasets.</p>
+      <div class="sc-tags">
+        <span class="sc-tag">Excel</span>
+        <span class="sc-tag">CSV</span>
+        <span class="sc-tag">Python</span>
+      </div>
+    </div>
+
+    <div class="service-card featured">
+      <div class="sc-index">// 02</div>
+      <div class="sc-arrow">↗</div>
+      <div class="sc-icon-wrap">📊</div>
+      <h3 class="sc-title">Dashboard &amp; Report Design</h3>
+      <p class="sc-desc">Interactive dashboards built in Excel, Power BI, or Google Sheets that let you see your business data at a glance — always up to date.</p>
+      <div class="sc-tags">
+        <span class="sc-tag">Power BI</span>
+        <span class="sc-tag">Google Sheets</span>
+        <span class="sc-tag">Excel</span>
+      </div>
+    </div>
+
+    <div class="service-card">
+      <div class="sc-index">// 03</div>
+      <div class="sc-arrow">↗</div>
+      <div class="sc-icon-wrap">🔍</div>
+      <h3 class="sc-title">Exploratory Data Analysis</h3>
+      <p class="sc-desc">I'll dig into your dataset, uncover trends, spot anomalies, and surface insights your team can act on — delivered as a clear written report.</p>
+      <div class="sc-tags">
+        <span class="sc-tag">Python</span>
+        <span class="sc-tag">Pandas</span>
+        <span class="sc-tag">Statistics</span>
+      </div>
+    </div>
+
+    <div class="service-card">
+      <div class="sc-index">// 04</div>
+      <div class="sc-arrow">↗</div>
+      <div class="sc-icon-wrap">📉</div>
+      <h3 class="sc-title">Sales &amp; Revenue Analysis</h3>
+      <p class="sc-desc">Understand your best-selling products, peak periods, customer segments, and profit margins with a detailed sales performance breakdown.</p>
+      <div class="sc-tags">
+        <span class="sc-tag">SQL</span>
+        <span class="sc-tag">Excel</span>
+        <span class="sc-tag">Charts</span>
+      </div>
+    </div>
+
+    <div class="service-card">
+      <div class="sc-index">// 05</div>
+      <div class="sc-arrow">↗</div>
+      <div class="sc-icon-wrap">🗺️</div>
+      <h3 class="sc-title">Data Visualization</h3>
+      <p class="sc-desc">Charts, graphs, and infographics that turn numbers into visuals your team — or clients — can understand and act on at a glance.</p>
+      <div class="sc-tags">
+        <span class="sc-tag">Matplotlib</span>
+        <span class="sc-tag">Tableau</span>
+        <span class="sc-tag">Canva</span>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- PROCESS -->
+<section class="process" id="process">
+  <div class="process-header reveal">
+    <div class="label-tag" style="justify-content:center">HOW IT WORKS</div>
+    <h2 class="process-title">Simple. Fast. <span>Reliable.</span></h2>
+  </div>
+  <div class="steps-grid">
+    <div class="step reveal">
+      <div class="step-num">01</div>
+      <h3 class="step-title">Share Your Data</h3>
+      <p class="step-desc">Send me your files via email or Google Drive. Any format works — CSV, Excel, PDF, even screenshots.</p>
+    </div>
+    <div class="step reveal">
+      <div class="step-num">02</div>
+      <h3 class="step-title">We Align on Goals</h3>
+      <p class="step-desc">A quick call or message to understand exactly what you need and what questions you want answered.</p>
+    </div>
+    <div class="step reveal">
+      <div class="step-num">03</div>
+      <h3 class="step-title">I Get to Work</h3>
+      <p class="step-desc">I clean, analyze, and visualize your data. Most projects are delivered within 24–48 hours.</p>
+    </div>
+    <div class="step reveal">
+      <div class="step-num">04</div>
+      <h3 class="step-title">Review &amp; Revise</h3>
+      <p class="step-desc">You receive the deliverable and one free revision round to make sure everything's exactly right.</p>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section" id="contact">
+  <div class="cta-eyebrow reveal">READY TO START</div>
+  <h2 class="cta-title reveal">Let's make your data<br><em>work for you</em></h2>
+  <p class="cta-sub reveal">Clear, actionable insights delivered fast. Reach out and let's get started today.</p>
+</section>
+
+<script>
+// Custom cursor
+const cursor = document.getElementById('cursor');
+const ring   = document.getElementById('cursorRing');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove', e => { mx=e.clientX; my=e.clientY; cursor.style.left=mx+'px'; cursor.style.top=my+'px'; });
+(function animRing(){
+  rx += (mx-rx)*0.12; ry += (my-ry)*0.12;
+  ring.style.left=rx+'px'; ring.style.top=ry+'px';
+  requestAnimationFrame(animRing);
+})();
+document.querySelectorAll('a,button,.service-card,.step').forEach(el=>{
+  el.addEventListener('mouseenter',()=>ring.classList.add('hover'));
+  el.addEventListener('mouseleave',()=>ring.classList.remove('hover'));
+});
+
+// Scroll reveal
+const io = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('visible'); io.unobserve(e.target); } });
+},{threshold:0.1});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+// Nav active
+const secs = document.querySelectorAll('section[id]');
+const navA = document.querySelectorAll('.nav-inner a');
+window.addEventListener('scroll',()=>{
+  let cur='';
+  secs.forEach(s=>{ if(window.scrollY>=s.offsetTop-150) cur=s.id; });
+  navA.forEach(a=>{ a.style.opacity = a.getAttribute('href')==='#'+cur ? '1':'0.6'; });
+});
+</script>
+</body>
+</html>

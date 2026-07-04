@@ -1,0 +1,740 @@
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Adventure Works Executive Sales Report</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"/>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+      /* --- EXECUTIVE NAVIGATION MENU --- */
+    /* --- EXECUTIVE NAVIGATION MENU --- */
+    nav {
+      background: var(--navy-mid);       /* Matches your dark theme */
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 10px 18px;                /* Balanced top/bottom padding */
+    }
+
+    .menu {
+      display: flex;                     /* Aligns links side-by-side */
+      justify-content: right;           /* Centers the links horizontally across the screen */
+      list-style: none;                  /* Removes the bullet points */
+      gap: 22px;                         /* Clean spacing between options */
+      margin: 0;
+      padding: 0;
+    }
+
+    .menu li a {
+      color: var(--white);               /* Crisp white text color */
+      text-decoration: none;             /* Removes the default underline */
+      font-family: 'Barlow', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 500;
+      text-transform: uppercase;         /* Fits the executive dashboard look */
+      letter-spacing: .03em;
+      transition: color 0.2s ease;
+    }
+
+    .menu li a:hover {
+      color: #93c5fd;                    /* Changes to a soft accent blue on hover */
+    }
+    :root {
+      --navy:#0a1f44; --navy-mid:#122b5e; --navy-light:#1a3a7a;
+      --blue:#2563c7; --bar:#1e4fa3; --white:#fff;
+      --bg:#f0f4fa; --border:#d1ddf0; --dark:#0d1b3e;
+      --mid:#3a4f72; --light:#6b7fa8; --stripe:#e8eef8;
+      --shadow:0 2px 12px rgba(10,31,68,.10);
+      --selected:#fff3cd; --selected-border:#e8b84b;
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'Barlow',sans-serif;background:var(--bg);color:var(--dark);min-height:100vh}
+
+    .hdr{background:var(--navy);color:#fff;padding:9px 18px;font-family:'Barlow Condensed',sans-serif;font-size:1.1rem;font-weight:700;letter-spacing:.04em;display:flex;align-items:center;gap:8px}
+
+    .kpi-row{display:grid;grid-template-columns:repeat(5,1fr) 78px;background:var(--navy-mid)}
+    .kpi{background:var(--navy-mid);border-right:1px solid rgba(255,255,255,.08);padding:14px 18px 12px;cursor:default;transition:background .15s}
+    .kpi:hover{background:var(--navy-light)}
+    .kv{font-family:'Barlow Condensed',sans-serif;font-size:2rem;font-weight:800;color:#fff;letter-spacing:-.01em;line-height:1.1}
+    .kl{font-size:.68rem;color:rgba(255,255,255,.6);margin-top:2px;font-weight:500;letter-spacing:.04em;text-transform:uppercase}
+    .logo-cell{background:var(--navy);display:flex;align-items:center;justify-content:center;padding:8px}
+    .logo-box{width:52px;height:52px;background:#fff;border-radius:5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+    .logo-bars{display:flex;gap:2px;align-items:flex-end}
+    .lb{width:7px;background:var(--navy);border-radius:1px}
+    .lt{font-size:.34rem;color:var(--navy);font-weight:700;text-align:center;line-height:1.3}
+
+    .grid{display:grid;grid-template-columns:1fr 1.55fr 275px;gap:9px;padding:9px}
+
+    .panel{background:#fff;border-radius:5px;box-shadow:var(--shadow);border:1px solid var(--border);padding:13px 14px 11px;overflow:hidden}
+    .ptitle{font-family:'Barlow Condensed',sans-serif;font-size:.87rem;font-weight:700;color:var(--dark);margin-bottom:9px;letter-spacing:.02em}
+
+    .chart-wrap{position:relative;height:195px}
+
+    #salesMap .leaflet-container{background:#c8dff0 !important}
+
+    .fp{grid-column:3;grid-row:1/3;display:flex;flex-direction:column;gap:7px}
+    .flabel{font-size:.76rem;font-weight:600;color:var(--dark);margin-bottom:4px}
+    .fsel{width:100%;padding:5px 9px;border:1px solid var(--border);border-radius:4px;font-size:.8rem;color:var(--dark);background:#fff;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='7' viewBox='0 0 10 7'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%236b7fa8' stroke-width='1.4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 7px center;cursor:pointer}
+    .fsel:focus{outline:none;border-color:var(--blue)}
+    .insight{background:var(--bg);border-radius:4px;padding:9px 10px;font-size:.72rem;color:var(--mid);line-height:1.55;flex:1;overflow-y:auto}
+    .insight p{margin-bottom:7px}.insight p:last-child{margin-bottom:0}
+    .il{color:var(--blue);font-weight:600}
+
+    .active-badge{display:none;background:var(--navy);color:#fff;font-size:.65rem;font-weight:600;padding:2px 7px;border-radius:10px;margin-left:6px;cursor:pointer;vertical-align:middle}
+    .active-badge.show{display:inline-block}
+
+    /* CATEGORY TABLE */
+    .cat-t{width:100%;border-collapse:collapse;font-size:.76rem}
+    .cat-t th{text-align:left;padding:3px 5px;font-weight:600;color:var(--mid);border-bottom:2px solid var(--border);font-size:.69rem;letter-spacing:.02em}
+    .cat-t th.r,.cat-t td.r{text-align:right}
+    .cat-t td{padding:3px 5px;vertical-align:middle}
+    .cat-t tr.par td{font-weight:700;color:var(--dark);padding-top:5px}
+    .cat-t tr.chi td{color:var(--mid);padding-left:14px}
+    .cat-t tr:hover td{background:var(--stripe)}
+    .cat-t tr.tot td{font-weight:700;border-top:2px solid var(--border);padding-top:5px}
+    .bwrap{width:110px}
+    .bbg{height:13px;background:#e8eef8;border-radius:2px;overflow:hidden}
+    .bfill{height:100%;background:var(--bar);border-radius:2px;transition:width .5s ease}
+    .tog{cursor:pointer;user-select:none}
+    .tog::before{content:'⊞ ';font-size:.76rem;color:var(--mid)}
+    .tog.open::before{content:'⊟ '}
+
+    /* COUNTRY TABLE */
+    .ct-wrap{overflow-x:auto}
+    .ct{width:100%;border-collapse:collapse;font-size:.76rem}
+    .ct th{text-align:left;padding:4px 7px;font-weight:600;color:var(--mid);border-bottom:2px solid var(--border);font-size:.7rem;white-space:nowrap;cursor:pointer;user-select:none}
+    .ct th:hover{color:var(--blue)}
+    .ct th.r,.ct td.r{text-align:right}
+    .ct td{padding:5px 7px;border-bottom:1px solid #eef1f8;white-space:nowrap}
+    .ct tr.data-row{cursor:pointer;transition:background .12s}
+    .ct tr.data-row:hover td{background:#dbeafe}
+    .ct tr.data-row.selected td{background:var(--selected);border-bottom-color:var(--selected-border)}
+    .ct tr.data-row.selected td:first-child{border-left:3px solid var(--selected-border)}
+    .ct tr.foot td{font-weight:700;background:#f5f7fb;border-top:2px solid var(--border);border-bottom:none}
+    .sort-icon{font-size:.6rem;margin-left:2px;opacity:.5}
+    .sort-icon.active{opacity:1;color:var(--blue)}
+    .map-tooltip{background:var(--navy)!important;color:#fff!important;border:none!important;border-radius:5px!important;font-family:'Barlow',sans-serif!important;font-size:.75rem!important;padding:6px 9px!important;box-shadow:0 2px 8px rgba(0,0,0,.3)!important}
+    .map-tooltip::before{border-top-color:var(--navy)!important}
+
+
+    /* COMPLETE DATASET TABLE */
+    .full-panel{grid-column:1/4;background:#fff;border-radius:5px;box-shadow:var(--shadow);border:1px solid var(--border);padding:13px 14px 11px;overflow:hidden}
+    .ds-wrap{overflow-x:auto;max-height:340px;overflow-y:auto}
+    .ds{width:100%;border-collapse:collapse;font-size:.74rem}
+    .ds th{position:sticky;top:0;z-index:2;text-align:left;padding:5px 8px;font-weight:600;color:var(--mid);background:#f5f7fb;border-bottom:2px solid var(--border);font-size:.69rem;letter-spacing:.02em;white-space:nowrap;cursor:pointer;user-select:none}
+    .ds th.r,.ds td.r{text-align:right}
+    .ds td{padding:4px 8px;border-bottom:1px solid #eef1f8;white-space:nowrap}
+    .ds tr.ds-cat td{font-weight:700;color:var(--dark);background:#f0f4fa;cursor:pointer}
+    .ds tr.ds-cat:hover td{background:#dbeafe}
+    .ds tr.ds-sub td{color:var(--mid);padding-left:20px}
+    .ds tr.ds-sub:hover td{background:var(--stripe)}
+    .ds tr.ds-tot td{font-weight:700;background:#f5f7fb;border-top:2px solid var(--border)}
+    .ds-tog::before{content:'▶ ';font-size:.65rem;color:var(--mid)}
+    .ds-tog.open::before{content:'▼ '}
+    .ds-badge{display:inline-block;font-size:.6rem;padding:1px 5px;border-radius:3px;margin-left:4px;font-weight:600}
+    .ds-pos{background:#dcfce7;color:#166534}
+    .ds-neg{background:#fee2e2;color:#991b1b}
+    </style>
+    </head>
+    <body>
+        <nav>
+            <div class="nav-container">
+                <ul class="menu">
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="resume.html">Resume</a></li>
+                    <li><a href="services.html">Services</a></li>
+                    <li><a href="prjsales.html">Project Sales</a></li>
+                    <li><a href="prjbts.html">Project Statistics</a></li>
+                    <li><a href="certificates.html">Certificates</a></li>
+                    <li><a href="contact.html">Contact</a></li>
+                </ul>
+            </div>
+        </nav>
+    <div class="hdr">📊 Adventure Works Executive Sales Report</div>
+
+    <div class="kpi-row">
+      <div class="kpi"><div class="kv" id="kv-rev">$109.81M</div><div class="kl">Total Revenue</div></div>
+      <div class="kpi"><div class="kv" id="kv-units">275K</div><div class="kl">Total Units Sold</div></div>
+      <div class="kpi"><div class="kv" id="kv-avg">$399.63</div><div class="kl">Avg. Selling Price</div></div>
+      <div class="kpi"><div class="kv" id="kv-profit">$12.55M</div><div class="kl">Profit</div></div>
+      <div class="kpi"><div class="kv" id="kv-pm">11.43%</div><div class="kl">Profit Margin %</div></div>
+      <div class="logo-cell"><div class="logo-box"><div class="logo-bars"><div class="lb" style="height:11px"></div><div class="lb" style="height:17px"></div><div class="lb" style="height:9px"></div></div><div class="lt">Emmanuel Jr<br>DATA ANALYTICS</div></div></div>
+    </div>
+
+    <div class="grid">
+
+      <!-- Year Chart -->
+      <div class="panel">
+        <div class="ptitle">
+          Total Revenue by Year
+          <span class="active-badge" id="badge-country" onclick="clearCountry()">✕ <span id="badge-country-label"></span></span>
+        </div>
+        <div class="chart-wrap"><canvas id="yearChart"></canvas></div>
+      </div>
+
+      <!-- Map -->
+      <div class="panel" style="padding:13px 14px 0">
+        <div class="ptitle" id="mapTitle">Units Sold by Country</div>
+        <div id="salesMap" style="height:225px;border-radius:4px;overflow:hidden;border:1px solid #a8cce8"></div>
+      </div>
+
+      <!-- Filters + Insight -->
+      <div class="panel fp">
+        <div>
+          <div class="flabel">Fiscal Year</div>
+          <select class="fsel" id="fyFilter" onchange="refresh()">
+            <option value="All">All</option>
+            <option value="FY2018">FY2018</option>
+            <option value="FY2019">FY2019</option>
+            <option value="FY2020">FY2020</option>
+          </select>
+        </div>
+        <div>
+          <div class="flabel">Category</div>
+          <select class="fsel" id="catFilter" onchange="refresh()">
+            <option value="All">All</option>
+            <option value="Bikes">Bikes</option>
+            <option value="Components">Components</option>
+            <option value="Clothing">Clothing</option>
+            <option value="Accessories">Accessories</option>
+          </select>
+        </div>
+        <div class="insight" id="insight"></div>
+      </div>
+
+      <!-- Category Table -->
+      <div class="panel">
+        <div class="ptitle">Category Breakdown</div>
+        <table class="cat-t"><thead><tr><th>Category</th><th class="r">Total Revenue</th><th>Bar</th></tr></thead>
+        <tbody id="catBody"></tbody></table>
+      </div>
+
+      <!-- Country Table -->
+      <div class="panel">
+        <div class="ptitle">
+          Country Performance
+          <span style="font-size:.68rem;color:var(--mid);font-weight:400;margin-left:5px">← click a row to filter all visuals</span>
+        </div>
+        <div class="ct-wrap">
+        <table class="ct">
+          <thead>
+            <tr>
+              <th onclick="sortCountry('name')">Country <span class="sort-icon" id="si-name">▲</span></th>
+              <th class="r" onclick="sortCountry('revenue')">Revenue <span class="sort-icon" id="si-revenue">▲</span></th>
+              <th class="r" onclick="sortCountry('units')">Units Sold <span class="sort-icon" id="si-units">▲</span></th>
+              <th class="r" onclick="sortCountry('profit')">Profit <span class="sort-icon" id="si-profit">▲</span></th>
+              <th class="r" onclick="sortCountry('pm')">Profit Margin % <span class="sort-icon" id="si-pm">▲</span></th>
+            </tr>
+          </thead>
+          <tbody id="ctBody"></tbody>
+        </table>
+        </div>
+      </div>
+
+      <!-- Complete Dataset Table (full width) -->
+      <div class="full-panel">
+        <div class="ptitle" style="display:flex;align-items:center;justify-content:space-between">
+          <span>Complete Dataset
+            <span style="font-size:.68rem;color:var(--mid);font-weight:400;margin-left:5px">— subcategory breakdown, respects all filters</span>
+          </span>
+          <span style="font-size:.69rem;color:var(--mid)">▶ click category row to expand/collapse</span>
+        </div>
+        <div class="ds-wrap">
+        <table class="ds" id="dsTable">
+          <thead>
+            <tr>
+              <th onclick="sortDS('cat')">Category / Subcategory <span class="sort-icon" id="dsi-cat">▲</span></th>
+              <th class="r" onclick="sortDS('r')">Revenue <span class="sort-icon" id="dsi-r">▲</span></th>
+              <th class="r" onclick="sortDS('u')">Units Sold <span class="sort-icon" id="dsi-u">▲</span></th>
+              <th class="r" onclick="sortDS('c')">Total Cost <span class="sort-icon" id="dsi-c">▲</span></th>
+              <th class="r" onclick="sortDS('profit')">Profit <span class="sort-icon" id="dsi-profit">▲</span></th>
+              <th class="r" onclick="sortDS('pm')">Margin % <span class="sort-icon" id="dsi-pm">▲</span></th>
+              <th class="r">Rev Share</th>
+            </tr>
+          </thead>
+          <tbody id="dsBody"></tbody>
+        </table>
+        </div>
+      </div>
+
+    </div>
+
+    <script>
+    // ── ORIGINAL DATA ─────────────────────────────────────────────────────
+    const D = {"United States|FY2018|Bikes":{"r":14855186.87,"u":11109,"c":13862348.9},"United States|FY2018|All":{"r":15854210.74,"u":17921,"c":14767387.5},"United States|All|Bikes":{"r":53832612.15,"u":54638,"c":50545372.52},"United States|All|All":{"r":62997590.93,"u":154092,"c":58553487.94},"All|FY2018|Bikes":{"r":22590986.03,"u":15535,"c":19670577.73},"All|FY2018|All":{"r":23860893.13,"u":24349,"c":20824953.72},"All|All|Bikes":{"r":94620526.59,"u":90220,"c":84105436.08},"All|All|All":{"r":109809274.0,"u":274776,"c":97257988.07},"United States|FY2018|Clothing":{"r":50996.78,"u":3190,"c":53529.44},"United States|All|Clothing":{"r":1170944.53,"u":41614,"c":963439.38},"All|FY2018|Clothing":{"r":66326.99,"u":4084,"c":70024.71},"All|All|Clothing":{"r":2117613.52,"u":73598,"c":1748766.92},"United States|FY2018|Accessories":{"r":27926.78,"u":1384,"c":16646.96},"United States|All|Accessories":{"r":559938.44,"u":27196,"c":295870.8},"All|FY2018|Accessories":{"r":36815.31,"u":1825,"c":21951.34},"All|All|Accessories":{"r":1272059.71,"u":61931,"c":637667.96},"Canada|FY2018|Components":{"r":246664.49,"u":667,"c":227537.74},"Canada|FY2018|All":{"r":3704560.8,"u":5024,"c":3495336.26},"Canada|All|Components":{"r":2244469.58,"u":9396,"c":2048265.04},"Canada|All|All":{"r":16355770.6,"u":49381,"c":15347636.32},"All|FY2018|Components":{"r":1166764.8,"u":2905,"c":1062399.94},"All|All|Components":{"r":11799074.18,"u":49027,"c":10766117.11},"Canada|FY2018|Clothing":{"r":15330.21,"u":894,"c":16495.27},"Canada|All|Clothing":{"r":432112.35,"u":14808,"c":355194.27},"Canada|FY2018|Bikes":{"r":3433677.57,"u":3022,"c":3245998.87},"Canada|All|Bikes":{"r":13457683.09,"u":14414,"c":12828019.37},"Canada|FY2018|Accessories":{"r":8888.53,"u":441,"c":5304.38},"Canada|All|Accessories":{"r":221505.58,"u":10763,"c":116157.64},"United States|FY2018|Components":{"r":920100.31,"u":2238,"c":834862.2},"United States|All|Components":{"r":7434095.81,"u":30644,"c":6748805.24},"United States|FY2019|Bikes":{"r":17225447.0,"u":20537,"c":16342305.38},"United States|FY2019|All":{"r":20965413.72,"u":54735,"c":19545853.29},"All|FY2019|Bikes":{"r":28544883.42,"u":31322,"c":25634653.82},"All|FY2019|All":{"r":34070112.67,"u":83339,"c":30362118.31},"United States|FY2019|Components":{"r":3165730.1,"u":13121,"c":2770118.68},"All|FY2019|Components":{"r":4629103.25,"u":19157,"c":4055149.8},"United States|FY2019|Clothing":{"r":489519.11,"u":16298,"c":374975.94},"All|FY2019|Clothing":{"r":757223.65,"u":25059,"c":578839.75},"United States|FY2019|Accessories":{"r":84717.51,"u":4779,"c":58453.29},"All|FY2019|Accessories":{"r":138902.35,"u":7801,"c":93474.94},"Canada|FY2019|Bikes":{"r":4749386.32,"u":5658,"c":4555844.08},"Canada|FY2019|All":{"r":5908467.95,"u":17232,"c":5547871.14},"Canada|FY2019|Components":{"r":950212.95,"u":3990,"c":834451.4},"Canada|FY2019|Clothing":{"r":178319.38,"u":5847,"c":136172.17},"Canada|FY2019|Accessories":{"r":30549.3,"u":1737,"c":21403.49},"United Kingdom|FY2019|Components":{"r":246150.92,"u":1033,"c":214507.81},"United Kingdom|FY2019|All":{"r":2191569.33,"u":4633,"c":1797226.66},"United Kingdom|All|Components":{"r":711839.86,"u":3061,"c":654142.38},"United Kingdom|All|All":{"r":7670721.13,"u":20099,"c":6273856.16},"United Kingdom|FY2019|Bikes":{"r":1896354.87,"u":1773,"c":1546673.64},"United Kingdom|All|Bikes":{"r":6688589.72,"u":5940,"c":5436611.88},"United Kingdom|FY2019|Clothing":{"r":40542.0,"u":1357,"c":30685.81},"United Kingdom|All|Clothing":{"r":151068.38,"u":5192,"c":126363.3},"France|FY2019|Bikes":{"r":1796751.97,"u":1795,"c":1509348.39},"France|FY2019|All":{"r":2119601.26,"u":4823,"c":1786966.17},"France|All|Bikes":{"r":6114241.25,"u":5738,"c":5213019.33},"France|All|All":{"r":7251555.66,"u":19906,"c":6202606.85},"France|FY2019|Components":{"r":267009.28,"u":1013,"c":236071.91},"France|All|Components":{"r":870748.19,"u":3625,"c":803953.46},"France|FY2019|Clothing":{"r":46452.23,"u":1493,"c":35429.2},"France|All|Clothing":{"r":155127.58,"u":5153,"c":129817.93},"France|FY2019|Accessories":{"r":9387.78,"u":522,"c":6116.67},"France|All|Accessories":{"r":111438.64,"u":5390,"c":55816.13},"United Kingdom|FY2019|Accessories":{"r":8521.54,"u":470,"c":5359.4},"United Kingdom|All|Accessories":{"r":119223.17,"u":5906,"c":56738.6},"United States|FY2020|Clothing":{"r":630428.64,"u":22126,"c":534934.0},"United States|FY2020|All":{"r":26177966.47,"u":81436,"c":24240247.15},"All|FY2020|Clothing":{"r":1294062.88,"u":44455,"c":1099902.46},"All|FY2020|All":{"r":51878268.2,"u":167088,"c":46070916.04},"United States|FY2020|Bikes":{"r":21751978.28,"u":22992,"c":20340718.24},"All|FY2020|Bikes":{"r":43484657.14,"u":43363,"c":38800204.53},"United States|FY2020|Components":{"r":3348265.4,"u":15285,"c":3143824.36},"All|FY2020|Components":{"r":6003206.13,"u":26965,"c":5648567.37},"United States|FY2020|Accessories":{"r":447294.15,"u":21033,"c":220770.55},"All|FY2020|Accessories":{"r":1096342.05,"u":52305,"c":522241.68},"United Kingdom|FY2020|Accessories":{"r":110701.63,"u":5436,"c":51379.2},"United Kingdom|FY2020|All":{"r":4886045.42,"u":15267,"c":4123182.38},"United Kingdom|FY2020|Clothing":{"r":110526.38,"u":3835,"c":95677.49},"United Kingdom|FY2020|Bikes":{"r":4199128.47,"u":3968,"c":3536491.12},"United Kingdom|FY2020|Components":{"r":465688.94,"u":2028,"c":439634.57},"Australia|FY2020|Bikes":{"r":5259904.4,"u":3994,"c":3842386.92},"Australia|FY2020|All":{"r":5734176.3,"u":16025,"c":4182554.68},"Australia|All|Bikes":{"r":10175870.58,"u":6028,"c":6735747.17},"Australia|All|All":{"r":10655335.57,"u":18293,"c":7078212.13},"Canada|FY2020|Accessories":{"r":182067.75,"u":8585,"c":89449.77},"Canada|FY2020|All":{"r":6742741.85,"u":27125,"c":6304428.92},"Canada|FY2020|Components":{"r":1047592.14,"u":4739,"c":986275.9},"Canada|FY2020|Bikes":{"r":5274619.2,"u":5734,"c":5026176.42},"Canada|FY2020|Clothing":{"r":238462.76,"u":8067,"c":202526.83},"Australia|FY2020|Components":{"r":203651.08,"u":1019,"c":189950.6},"Australia|All|Components":{"r":203651.08,"u":1019,"c":189950.6},"Germany|FY2020|Bikes":{"r":3138241.26,"u":2895,"c":2624405.62},"Germany|FY2020|All":{"r":3662087.51,"u":12315,"c":3078506.96},"Germany|All|Bikes":{"r":4351529.8,"u":3462,"c":3346665.81},"Germany|All|All":{"r":4878300.11,"u":13005,"c":3802188.67},"France|FY2020|Components":{"r":603738.91,"u":2612,"c":567881.55},"France|FY2020|All":{"r":4675250.65,"u":14920,"c":4141995.95},"France|FY2020|Accessories":{"r":102050.86,"u":4868,"c":49699.46},"France|FY2020|Clothing":{"r":108675.35,"u":3660,"c":94388.73},"France|FY2020|Bikes":{"r":3860785.53,"u":3780,"c":3430026.21},"Germany|FY2020|Components":{"r":334269.66,"u":1282,"c":321000.39},"Germany|All|Components":{"r":334269.66,"u":1282,"c":321000.39},"Germany|FY2020|Accessories":{"r":95492.39,"u":4714,"c":45546.14},"Germany|All|Accessories":{"r":97315.7,"u":4809,"c":46228.22},"Germany|FY2020|Clothing":{"r":94084.2,"u":3424,"c":87554.81},"Germany|All|Clothing":{"r":95184.95,"u":3452,"c":88294.25},"Australia|FY2020|Clothing":{"r":111885.55,"u":3343,"c":84820.6},"Australia|All|Clothing":{"r":113175.73,"u":3379,"c":85657.79},"Australia|FY2020|Accessories":{"r":158735.27,"u":7669,"c":65396.56},"Australia|All|Accessories":{"r":162638.18,"u":7867,"c":66856.57},"France|FY2018|Bikes":{"r":456703.75,"u":163,"c":273644.73},"France|FY2018|All":{"r":456703.75,"u":163,"c":273644.73},"Australia|FY2018|Bikes":{"r":2699691.24,"u":850,"c":1604956.43},"Australia|FY2018|All":{"r":2699691.24,"u":850,"c":1604956.43},"United Kingdom|FY2018|Bikes":{"r":593106.38,"u":199,"c":353447.12},"United Kingdom|FY2018|All":{"r":593106.38,"u":199,"c":353447.12},"Germany|FY2018|Bikes":{"r":552620.22,"u":192,"c":330181.68},"Germany|FY2018|All":{"r":552620.22,"u":192,"c":330181.68},"Germany|FY2019|Bikes":{"r":660668.32,"u":375,"c":392078.51},"Germany|FY2019|All":{"r":663592.38,"u":498,"c":393500.03},"Australia|FY2019|Bikes":{"r":2216274.94,"u":1184,"c":1288403.82},"Australia|FY2019|All":{"r":2221468.03,"u":1418,"c":1290701.02},"Australia|FY2019|Accessories":{"r":3902.91,"u":198,"c":1460.01},"Germany|FY2019|Accessories":{"r":1823.31,"u":95,"c":682.08},"Germany|FY2019|Clothing":{"r":1100.75,"u":28,"c":739.44},"Australia|FY2019|Clothing":{"r":1290.18,"u":36,"c":837.19}};
+
+    const BIZ = {"United States|FY2018|Bikes|Value Added Reseller":5564037.2,"United States|All|Bikes|Value Added Reseller":23022191.88,"All|FY2018|Bikes|Value Added Reseller":6329984.15,"All|All|Bikes|Value Added Reseller":30892354.64,"United States|FY2018|Clothing|Value Added Reseller":19703.44,"United States|All|Clothing|Value Added Reseller":398850.43,"All|FY2018|Clothing|Value Added Reseller":22747.03,"All|All|Clothing|Value Added Reseller":592385.54,"United States|FY2018|Accessories|Value Added Reseller":11990.95,"United States|All|Accessories|Value Added Reseller":106977.35,"All|FY2018|Accessories|Value Added Reseller":14009.61,"All|All|Accessories|Value Added Reseller":175003.15,"United States|FY2018|Bikes|Specialty Bike Shop":1483041.68,"United States|All|Bikes|Specialty Bike Shop":3901991.07,"All|FY2018|Bikes|Specialty Bike Shop":1900399.76,"All|All|Bikes|Specialty Bike Shop":6080116.36,"Canada|FY2018|Components|Warehouse":218939.49,"Canada|All|Components|Warehouse":1734058.34,"All|FY2018|Components|Warehouse":910810.44,"All|All|Components|Warehouse":8133311.98,"Canada|FY2018|Clothing|Warehouse":10843.87,"Canada|All|Clothing|Warehouse":223012.87,"All|FY2018|Clothing|Warehouse":36983.34,"All|All|Clothing|Warehouse":932521.69,"Canada|FY2018|Bikes|Warehouse":1625619.01,"Canada|All|Bikes|Warehouse":6272198.32,"All|FY2018|Bikes|Warehouse":6788152.38,"All|All|Bikes|Warehouse":29329910.27,"Canada|FY2018|Accessories|Warehouse":6869.87,"Canada|All|Accessories|Warehouse":76529.02,"All|FY2018|Accessories|Warehouse":22805.7,"All|All|Accessories|Warehouse":331170.95,"United States|FY2018|Bikes|Warehouse":5162533.37,"United States|All|Bikes|Warehouse":17908569.24,"United States|FY2018|Components|Warehouse":691870.95,"United States|All|Components|Warehouse":4788961.46,"United States|FY2018|Clothing|Specialty Bike Shop":5153.87,"United States|All|Clothing|Specialty Bike Shop":137831.95,"All|FY2018|Clothing|Specialty Bike Shop":6596.62,"All|All|Clothing|Specialty Bike Shop":252933.68,"United States|FY2018|Components|Value Added Reseller":228045.42,"United States|All|Components|Value Added Reseller":2417843.4,"All|FY2018|Components|Value Added Reseller":255586.48,"All|All|Components|Value Added Reseller":3307773.39,"Canada|FY2018|Clothing|Value Added Reseller":3043.59,"Canada|All|Clothing|Value Added Reseller":94459.16,"Canada|FY2018|Bikes|Value Added Reseller":765946.95,"Canada|All|Bikes|Value Added Reseller":4276777.04,"Canada|FY2018|Bikes|Specialty Bike Shop":417358.08,"Canada|All|Bikes|Specialty Bike Shop":1087405.31,"Canada|FY2018|Accessories|Value Added Reseller":2018.66,"Canada|All|Accessories|Value Added Reseller":27824.81,"Canada|FY2018|Components|Value Added Reseller":27541.06,"Canada|All|Components|Value Added Reseller":456157.19,"Canada|FY2018|Clothing|Specialty Bike Shop":1442.75,"Canada|All|Clothing|Specialty Bike Shop":61475.7,"United States|FY2018|Clothing|Warehouse":26139.47,"United States|All|Clothing|Warehouse":500754.24,"United States|FY2018|Accessories|Warehouse":15935.83,"United States|All|Accessories|Warehouse":164480.61,"United States|FY2018|Components|Specialty Bike Shop":183.94,"United States|All|Components|Specialty Bike Shop":227290.95,"All|FY2018|Components|Specialty Bike Shop":367.88,"All|All|Components|Specialty Bike Shop":357988.81,"Canada|FY2018|Components|Specialty Bike Shop":183.94,"Canada|All|Components|Specialty Bike Shop":54254.05,"United States|FY2019|Bikes|Value Added Reseller":8737959.89,"All|FY2019|Bikes|Value Added Reseller":11311981.73,"United States|FY2019|Components|Value Added Reseller":1117558.05,"All|FY2019|Components|Value Added Reseller":1435323.12,"United States|FY2019|Clothing|Value Added Reseller":170629.82,"All|FY2019|Clothing|Value Added Reseller":237391.05,"United States|FY2019|Accessories|Value Added Reseller":27872.4,"All|FY2019|Accessories|Value Added Reseller":40366.45,"United States|FY2019|Clothing|Specialty Bike Shop":54790.25,"All|FY2019|Clothing|Specialty Bike Shop":89367.82,"United States|FY2019|Components|Specialty Bike Shop":155674.48,"All|FY2019|Components|Specialty Bike Shop":224145.97,"United States|FY2019|Bikes|Specialty Bike Shop":1108995.8,"All|FY2019|Bikes|Specialty Bike Shop":1687479.82,"United States|FY2019|Accessories|Specialty Bike Shop":5082.05,"United States|All|Accessories|Specialty Bike Shop":32058.41,"All|FY2019|Accessories|Specialty Bike Shop":8406.54,"All|All|Accessories|Specialty Bike Shop":65125.65,"Canada|FY2019|Bikes|Warehouse":2250763.77,"All|FY2019|Bikes|Warehouse":9417959.62,"Canada|FY2019|Components|Warehouse":684975.31,"All|FY2019|Components|Warehouse":2969634.16,"Canada|FY2019|Clothing|Warehouse":108655.01,"All|FY2019|Clothing|Warehouse":423956.92,"Canada|FY2019|Accessories|Warehouse":18768.26,"All|FY2019|Accessories|Warehouse":75661.16,"United Kingdom|FY2019|Components|Specialty Bike Shop":22785.5,"United Kingdom|All|Components|Specialty Bike Shop":31024.14,"United Kingdom|FY2019|Bikes|Specialty Bike Shop":90125.64,"United Kingdom|All|Bikes|Specialty Bike Shop":281444.58,"United Kingdom|FY2019|Clothing|Specialty Bike Shop":3467.91,"United Kingdom|All|Clothing|Specialty Bike Shop":13851.03,"Canada|FY2019|Components|Value Added Reseller":230030.05,"Canada|FY2019|Bikes|Value Added Reseller":1867907.48,"Canada|FY2019|Clothing|Value Added Reseller":45223.88,"France|FY2019|Bikes|Value Added Reseller":112390.78,"France|All|Bikes|Value Added Reseller":824180.62,"France|FY2019|Components|Value Added Reseller":17256.52,"France|All|Components|Value Added Reseller":104278.04,"United States|FY2019|Clothing|Warehouse":262096.56,"United States|FY2019|Components|Warehouse":1892497.57,"United States|FY2019|Accessories|Warehouse":47147.74,"United States|FY2019|Bikes|Warehouse":5891686.94,"France|FY2019|Clothing|Value Added Reseller":6918.06,"France|All|Clothing|Value Added Reseller":16585.48,"France|FY2019|Accessories|Value Added Reseller":760.86,"France|All|Accessories|Value Added Reseller":3203.44,"France|FY2019|Components|Specialty Bike Shop":10478.4,"France|All|Components|Specialty Bike Shop":21311.91,"France|FY2019|Clothing|Specialty Bike Shop":7211.07,"France|All|Clothing|Specialty Bike Shop":21727.97,"France|FY2019|Accessories|Specialty Bike Shop":844.69,"France|All|Accessories|Specialty Bike Shop":7199.06,"France|FY2019|Bikes|Specialty Bike Shop":149907.13,"France|All|Bikes|Specialty Bike Shop":368404.7,"Canada|FY2019|Bikes|Specialty Bike Shop":338451.25,"Canada|FY2019|Components|Specialty Bike Shop":35207.59,"Canada|FY2019|Clothing|Specialty Bike Shop":23898.59,"Canada|FY2019|Accessories|Specialty Bike Shop":2217.37,"Canada|All|Accessories|Specialty Bike Shop":13773.9,"France|FY2019|Components|Warehouse":239274.36,"France|All|Components|Warehouse":745158.24,"France|FY2019|Clothing|Warehouse":31686.28,"France|All|Clothing|Warehouse":89778.91,"France|FY2019|Bikes|Warehouse":845189.07,"France|All|Bikes|Warehouse":2368080.19,"France|FY2019|Accessories|Warehouse":6103.39,"France|All|Accessories|Warehouse":37629.36,"United Kingdom|FY2019|Accessories|Warehouse":3641.77,"United Kingdom|All|Accessories|Warehouse":25989.41,"United Kingdom|FY2019|Bikes|Warehouse":430319.84,"United Kingdom|All|Bikes|Warehouse":1555660.98,"United Kingdom|FY2019|Components|Warehouse":152886.92,"United Kingdom|All|Components|Warehouse":507788.95,"United Kingdom|FY2019|Clothing|Warehouse":21519.07,"United Kingdom|All|Clothing|Warehouse":66278.58,"Canada|FY2019|Accessories|Value Added Reseller":9071.32,"United Kingdom|FY2019|Bikes|Value Added Reseller":593723.58,"United Kingdom|All|Bikes|Value Added Reseller":1568641.47,"United Kingdom|FY2019|Accessories|Value Added Reseller":2661.87,"United Kingdom|All|Accessories|Value Added Reseller":12745.17,"United Kingdom|FY2019|Components|Value Added Reseller":70478.5,"United Kingdom|All|Components|Value Added Reseller":173026.77,"United Kingdom|FY2019|Clothing|Value Added Reseller":14619.29,"United Kingdom|All|Clothing|Value Added Reseller":38699.26,"United Kingdom|FY2019|Accessories|Specialty Bike Shop":262.43,"United Kingdom|All|Accessories|Specialty Bike Shop":3858.55,"United States|FY2020|Clothing|Value Added Reseller":208517.17,"All|FY2020|Clothing|Value Added Reseller":332247.46,"United States|FY2020|Bikes|Value Added Reseller":8720194.79,"All|FY2020|Bikes|Value Added Reseller":13250388.76,"United States|FY2020|Components|Value Added Reseller":1072239.93,"All|FY2020|Components|Value Added Reseller":1616863.79,"United States|FY2020|Accessories|Value Added Reseller":67114.0,"All|FY2020|Accessories|Value Added Reseller":120627.09,"United Kingdom|FY2020|Accessories|Specialty Bike Shop":3596.12,"All|FY2020|Accessories|Specialty Bike Shop":56719.11,"United Kingdom|FY2020|Clothing|Specialty Bike Shop":10383.12,"All|FY2020|Clothing|Specialty Bike Shop":156969.24,"United Kingdom|FY2020|Bikes|Specialty Bike Shop":191318.94,"All|FY2020|Bikes|Specialty Bike Shop":2492236.78,"United Kingdom|FY2020|Components|Specialty Bike Shop":8238.64,"All|FY2020|Components|Specialty Bike Shop":133474.96,"United Kingdom|FY2020|Components|Value Added Reseller":102548.27,"United Kingdom|FY2020|Bikes|Value Added Reseller":974917.89,"United Kingdom|FY2020|Clothing|Value Added Reseller":24079.97,"United States|FY2020|Components|Specialty Bike Shop":71432.53,"United States|FY2020|Clothing|Specialty Bike Shop":77887.83,"United States|FY2020|Accessories|Specialty Bike Shop":26976.36,"United States|FY2020|Bikes|Specialty Bike Shop":1309953.59,"Australia|FY2020|Bikes|Warehouse":352510.3,"Australia|All|Bikes|Warehouse":352510.3,"All|FY2020|Bikes|Warehouse":13123798.27,"United States|FY2020|Components|Warehouse":2204592.94,"All|FY2020|Components|Warehouse":4252867.38,"United States|FY2020|Clothing|Warehouse":212518.21,"All|FY2020|Clothing|Warehouse":471581.43,"United States|FY2020|Accessories|Warehouse":101397.04,"All|FY2020|Accessories|Warehouse":232704.09,"United States|FY2020|Bikes|Warehouse":6854348.93,"Canada|FY2020|Accessories|Warehouse":50890.89,"Canada|FY2020|Components|Warehouse":830143.54,"Canada|FY2020|Bikes|Warehouse":2395815.54,"Canada|FY2020|Clothing|Warehouse":103513.99,"Australia|FY2020|Bikes|Specialty Bike Shop":298723.41,"Australia|All|Bikes|Specialty Bike Shop":298723.41,"Australia|FY2020|Components|Specialty Bike Shop":11322.94,"Australia|All|Components|Specialty Bike Shop":11322.94,"Germany|FY2020|Bikes|Warehouse":872891.24,"Germany|All|Bikes|Warehouse":872891.24,"Canada|FY2020|Bikes|Value Added Reseller":1642922.61,"Canada|FY2020|Components|Value Added Reseller":198586.08,"Canada|FY2020|Clothing|Value Added Reseller":46191.69,"France|FY2020|Components|Value Added Reseller":87021.52,"France|FY2020|Accessories|Value Added Reseller":2442.58,"France|FY2020|Clothing|Value Added Reseller":9667.42,"France|FY2020|Bikes|Value Added Reseller":711789.84,"Germany|FY2020|Components|Warehouse":244901.17,"Germany|All|Components|Warehouse":244901.17,"Germany|FY2020|Accessories|Warehouse":26424.46,"Germany|All|Accessories|Warehouse":26424.46,"Germany|FY2020|Clothing|Warehouse":50157.7,"Germany|All|Clothing|Warehouse":50157.7,"Canada|FY2020|Components|Specialty Bike Shop":18862.52,"Canada|FY2020|Bikes|Specialty Bike Shop":331595.98,"Canada|FY2020|Clothing|Specialty Bike Shop":36134.36,"Canada|FY2020|Accessories|Specialty Bike Shop":11556.53,"United Kingdom|FY2020|Components|Warehouse":354902.03,"United Kingdom|FY2020|Bikes|Warehouse":1125341.14,"United Kingdom|FY2020|Accessories|Warehouse":22347.64,"United Kingdom|FY2020|Clothing|Warehouse":44759.51,"Australia|FY2020|Clothing|Specialty Bike Shop":11682.54,"Australia|All|Clothing|Specialty Bike Shop":11682.54,"Australia|FY2020|Components|Value Added Reseller":79884.32,"Australia|All|Components|Value Added Reseller":79884.32,"Australia|FY2020|Bikes|Value Added Reseller":672586.73,"Australia|All|Bikes|Value Added Reseller":672586.73,"Australia|FY2020|Clothing|Value Added Reseller":28693.85,"Australia|All|Clothing|Value Added Reseller":28693.85,"Germany|FY2020|Bikes|Value Added Reseller":527976.9,"Germany|All|Bikes|Value Added Reseller":527976.9,"Germany|FY2020|Clothing|Value Added Reseller":15097.36,"Germany|All|Clothing|Value Added Reseller":15097.36,"Germany|FY2020|Components|Value Added Reseller":76583.67,"Germany|All|Components|Value Added Reseller":76583.67,"Germany|FY2020|Bikes|Specialty Bike Shop":142147.29,"Germany|All|Bikes|Specialty Bike Shop":142147.29,"Germany|FY2020|Clothing|Specialty Bike Shop":6364.49,"Germany|All|Clothing|Specialty Bike Shop":6364.49,"Germany|FY2020|Components|Specialty Bike Shop":12784.82,"Germany|All|Components|Specialty Bike Shop":12784.82,"France|FY2020|Bikes|Warehouse":1522891.12,"France|FY2020|Accessories|Warehouse":31525.97,"France|FY2020|Components|Warehouse":505883.88,"France|FY2020|Clothing|Warehouse":58092.63,"France|FY2020|Clothing|Specialty Bike Shop":14516.9,"France|FY2020|Components|Specialty Bike Shop":10833.51,"France|FY2020|Bikes|Specialty Bike Shop":218497.57,"Canada|FY2020|Accessories|Value Added Reseller":16734.83,"France|FY2020|Accessories|Specialty Bike Shop":6354.37,"Australia|FY2020|Components|Warehouse":112443.82,"Australia|All|Components|Warehouse":112443.82,"Germany|FY2020|Accessories|Specialty Bike Shop":2793.28,"Germany|All|Accessories|Specialty Bike Shop":2793.28,"United Kingdom|FY2020|Accessories|Value Added Reseller":10083.3,"Australia|FY2020|Accessories|Specialty Bike Shop":5442.45,"Australia|All|Accessories|Specialty Bike Shop":5442.45,"Australia|FY2020|Clothing|Warehouse":2539.39,"Australia|All|Clothing|Warehouse":2539.39,"Australia|FY2020|Accessories|Value Added Reseller":18387.01,"Australia|All|Accessories|Value Added Reseller":18387.01,"Germany|FY2020|Accessories|Value Added Reseller":5865.37,"Germany|All|Accessories|Value Added Reseller":5865.37,"Australia|FY2020|Accessories|Warehouse":118.09,"Australia|All|Accessories|Warehouse":118.09,"Canada|FY2018|Bikes|Direct":624753.53,"Canada|All|Bikes|Direct":1821302.42,"All|FY2018|Bikes|Direct":7572449.74,"All|All|Bikes|Direct":28318145.32,"France|FY2018|Bikes|Direct":456703.75,"France|All|Bikes|Direct":2553575.74,"United States|FY2018|Bikes|Direct":2645574.62,"United States|All|Bikes|Direct":8999859.96,"Australia|FY2018|Bikes|Direct":2699691.24,"Australia|All|Bikes|Direct":8852050.14,"United Kingdom|FY2018|Bikes|Direct":593106.38,"United Kingdom|All|Bikes|Direct":3282842.69,"Germany|FY2018|Bikes|Direct":552620.22,"Germany|All|Bikes|Direct":2808514.37,"United States|FY2019|Bikes|Direct":1486804.37,"All|FY2019|Bikes|Direct":6127462.25,"Germany|FY2019|Bikes|Direct":660668.32,"Canada|FY2019|Bikes|Direct":292263.82,"Australia|FY2019|Bikes|Direct":2216274.94,"United Kingdom|FY2019|Bikes|Direct":782185.81,"France|FY2019|Bikes|Direct":689264.99,"Australia|FY2019|Accessories|Direct":3902.91,"Australia|All|Accessories|Direct":138690.63,"All|FY2019|Accessories|Direct":14468.2,"All|All|Accessories|Direct":700759.96,"Germany|FY2019|Accessories|Direct":1823.31,"Germany|All|Accessories|Direct":62232.59,"France|FY2019|Accessories|Direct":1678.84,"France|All|Accessories|Direct":63406.78,"Germany|FY2019|Clothing|Direct":1100.75,"Germany|All|Clothing|Direct":23565.4,"All|FY2019|Clothing|Direct":6507.86,"All|All|Clothing|Direct":339772.61,"Canada|FY2019|Clothing|Direct":541.9,"Canada|All|Clothing|Direct":53164.62,"United States|FY2019|Clothing|Direct":2002.48,"United States|All|Clothing|Direct":133507.91,"United States|FY2019|Accessories|Direct":4615.32,"United States|All|Accessories|Direct":256422.07,"Australia|FY2019|Clothing|Direct":1290.18,"Australia|All|Clothing|Direct":70259.95,"United Kingdom|FY2019|Accessories|Direct":1955.47,"United Kingdom|All|Accessories|Direct":76630.04,"Canada|FY2019|Accessories|Direct":492.35,"Canada|All|Accessories|Direct":103377.85,"United Kingdom|FY2019|Clothing|Direct":935.73,"United Kingdom|All|Clothing|Direct":32239.51,"France|FY2019|Clothing|Direct":636.82,"France|All|Clothing|Direct":27035.22,"Australia|FY2020|Bikes|Direct":3936083.96,"All|FY2020|Bikes|Direct":14618233.33,"Australia|FY2020|Accessories|Direct":134787.72,"All|FY2020|Accessories|Direct":686291.76,"France|FY2020|Bikes|Direct":1407607.0,"France|FY2020|Accessories|Direct":61727.94,"United Kingdom|FY2020|Bikes|Direct":1907550.5,"United States|FY2020|Clothing|Direct":131505.43,"All|FY2020|Clothing|Direct":333264.75,"United States|FY2020|Accessories|Direct":251806.75,"Australia|FY2020|Clothing|Direct":68969.77,"Canada|FY2020|Clothing|Direct":52622.72,"Canada|FY2020|Accessories|Direct":102885.5,"Germany|FY2020|Accessories|Direct":60409.28,"France|FY2020|Clothing|Direct":26398.4,"United Kingdom|FY2020|Accessories|Direct":74674.57,"United Kingdom|FY2020|Clothing|Direct":31303.78,"Canada|FY2020|Bikes|Direct":904285.07,"United States|FY2020|Bikes|Direct":4867480.97,"Germany|FY2020|Clothing|Direct":22464.65,"Germany|FY2020|Bikes|Direct":1595225.83};
+
+    // ── SUBCATEGORY DATA (from Excel) ────────────────────────────────────
+    const SUB = {"Australia|FY2018|Bikes|Mountain Bikes": {"r": 717828.17, "u": 221, "c": 402630.13}, "Australia|FY2018|Bikes|Road Bikes": {"r": 1981862.96, "u": 629, "c": 1202329.05}, "Australia|FY2019|Accessories|Bike Racks": {"r": 480.0, "u": 4, "c": 179.52}, "Australia|FY2019|Accessories|Bike Stands": {"r": 159.0, "u": 1, "c": 59.47}, "Australia|FY2019|Accessories|Bottles and Cages": {"r": 539.27, "u": 73, "c": 201.69}, "Australia|FY2019|Accessories|Cleaners": {"r": 47.7, "u": 6, "c": 17.84}, "Australia|FY2019|Accessories|Fenders": {"r": 373.66, "u": 17, "c": 139.75}, "Australia|FY2019|Accessories|Helmets": {"r": 1119.68, "u": 32, "c": 418.76}, "Australia|FY2019|Accessories|Hydration Packs": {"r": 274.95, "u": 5, "c": 102.83}, "Australia|FY2019|Accessories|Tires and Tubes": {"r": 908.65, "u": 60, "c": 339.84}, "Australia|FY2019|Bikes|Mountain Bikes": {"r": 990011.97, "u": 479, "c": 535023.4}, "Australia|FY2019|Bikes|Road Bikes": {"r": 1203230.35, "u": 692, "c": 739062.33}, "Australia|FY2019|Bikes|Touring Bikes": {"r": 23032.59, "u": 13, "c": 14317.06}, "Australia|FY2019|Clothing|Caps": {"r": 89.9, "u": 10, "c": 69.22}, "Australia|FY2019|Clothing|Gloves": {"r": 122.45, "u": 5, "c": 45.8}, "Australia|FY2019|Clothing|Jerseys": {"r": 805.85, "u": 15, "c": 620.5}, "Australia|FY2019|Clothing|Socks": {"r": 17.98, "u": 2, "c": 6.72}, "Australia|FY2019|Clothing|Vests": {"r": 254.0, "u": 4, "c": 95.0}, "Australia|FY2020|Accessories|Bike Racks": {"r": 17926.7, "u": 219, "c": 9828.72}, "Australia|FY2020|Accessories|Bike Stands": {"r": 10176.0, "u": 64, "c": 3805.82}, "Australia|FY2020|Accessories|Bottles and Cages": {"r": 11068.27, "u": 1621, "c": 4229.93}, "Australia|FY2020|Accessories|Cleaners": {"r": 2238.72, "u": 330, "c": 981.19}, "Australia|FY2020|Accessories|Fenders": {"r": 6769.84, "u": 308, "c": 2531.91}, "Australia|FY2020|Accessories|Helmets": {"r": 50728.5, "u": 1581, "c": 20689.44}, "Australia|FY2020|Accessories|Hydration Packs": {"r": 13933.87, "u": 299, "c": 6149.32}, "Australia|FY2020|Accessories|Tires and Tubes": {"r": 45893.34, "u": 3247, "c": 17166.62}, "Australia|FY2020|Bikes|Mountain Bikes": {"r": 1264914.86, "u": 730, "c": 734287.9}, "Australia|FY2020|Bikes|Road Bikes": {"r": 1822387.12, "u": 1284, "c": 1161011.07}, "Australia|FY2020|Bikes|Touring Bikes": {"r": 2172602.71, "u": 1980, "c": 1947087.69}, "Australia|FY2020|Clothing|Caps": {"r": 4738.85, "u": 609, "c": 4215.68}, "Australia|FY2020|Clothing|Gloves": {"r": 9649.3, "u": 450, "c": 4121.69}, "Australia|FY2020|Clothing|Jerseys": {"r": 60047.13, "u": 1417, "c": 57481.91}, "Australia|FY2020|Clothing|Shorts": {"r": 15649.76, "u": 270, "c": 7067.6}, "Australia|FY2020|Clothing|Socks": {"r": 988.9, "u": 110, "c": 369.85}, "Australia|FY2020|Clothing|Vests": {"r": 20811.62, "u": 487, "c": 11565.76}, "Australia|FY2020|Components|Bottom Brackets": {"r": 4397.84, "u": 77, "c": 3254.4}, "Australia|FY2020|Components|Brakes": {"r": 5559.3, "u": 87, "c": 4113.88}, "Australia|FY2020|Components|Chains": {"r": 850.08, "u": 70, "c": 629.06}, "Australia|FY2020|Components|Cranksets": {"r": 16839.37, "u": 88, "c": 12461.14}, "Australia|FY2020|Components|Derailleurs": {"r": 7328.33, "u": 124, "c": 5422.97}, "Australia|FY2020|Components|Handlebars": {"r": 2810.96, "u": 65, "c": 2080.11}, "Australia|FY2020|Components|Mountain Frames": {"r": 35496.38, "u": 103, "c": 32396.37}, "Australia|FY2020|Components|Pedals": {"r": 1702.39, "u": 39, "c": 1259.77}, "Australia|FY2020|Components|Road Frames": {"r": 356.9, "u": 1, "c": 360.94}, "Australia|FY2020|Components|Saddles": {"r": 2276.62, "u": 83, "c": 1684.7}, "Australia|FY2020|Components|Touring Frames": {"r": 126033.14, "u": 282, "c": 126287.41}, "Canada|FY2018|Accessories|Helmets": {"r": 8888.43, "u": 441, "c": 5304.26}, "Canada|FY2018|Bikes|Mountain Bikes": {"r": 1338280.16, "u": 718, "c": 1363492.07}, "Canada|FY2018|Bikes|Road Bikes": {"r": 2095396.9, "u": 2304, "c": 1882507.18}, "Canada|FY2018|Clothing|Caps": {"r": 1322.2, "u": 259, "c": 1477.65}, "Canada|FY2018|Clothing|Jerseys": {"r": 12997.48, "u": 454, "c": 14402.88}, "Canada|FY2018|Clothing|Socks": {"r": 1010.64, "u": 181, "c": 614.73}, "Canada|FY2018|Components|Mountain Frames": {"r": 128418.81, "u": 171, "c": 110868.24}, "Canada|FY2018|Components|Road Frames": {"r": 118245.72, "u": 496, "c": 116669.11}, "Canada|FY2019|Accessories|Bottles and Cages": {"r": 52.93, "u": 7, "c": 19.8}, "Canada|FY2019|Accessories|Cleaners": {"r": 7.95, "u": 1, "c": 2.97}, "Canada|FY2019|Accessories|Fenders": {"r": 87.92, "u": 4, "c": 32.88}, "Canada|FY2019|Accessories|Helmets": {"r": 22851.09, "u": 1167, "c": 16192.69}, "Canada|FY2019|Accessories|Hydration Packs": {"r": 54.99, "u": 1, "c": 20.57}, "Canada|FY2019|Accessories|Locks": {"r": 4210.24, "u": 283, "c": 2918.44}, "Canada|FY2019|Accessories|Pumps": {"r": 3135.48, "u": 262, "c": 2160.43}, "Canada|FY2019|Accessories|Tires and Tubes": {"r": 148.6, "u": 12, "c": 55.58}, "Canada|FY2019|Bikes|Mountain Bikes": {"r": 1940540.86, "u": 1796, "c": 1714740.46}, "Canada|FY2019|Bikes|Road Bikes": {"r": 2798566.41, "u": 3857, "c": 2834713.12}, "Canada|FY2019|Bikes|Touring Bikes": {"r": 10278.63, "u": 5, "c": 6389.2}, "Canada|FY2019|Clothing|Bib-Shorts": {"r": 40831.61, "u": 764, "c": 28360.37}, "Canada|FY2019|Clothing|Caps": {"r": 3021.55, "u": 592, "c": 3099.37}, "Canada|FY2019|Clothing|Gloves": {"r": 33395.89, "u": 1698, "c": 23933.25}, "Canada|FY2019|Clothing|Jerseys": {"r": 32749.96, "u": 1149, "c": 33457.53}, "Canada|FY2019|Clothing|Shorts": {"r": 20459.48, "u": 569, "c": 14083.28}, "Canada|FY2019|Clothing|Tights": {"r": 47733.92, "u": 1073, "c": 33191.54}, "Canada|FY2019|Clothing|Vests": {"r": 127.0, "u": 2, "c": 47.5}, "Canada|FY2019|Components|Forks": {"r": 16411.58, "u": 133, "c": 12144.58}, "Canada|FY2019|Components|Handlebars": {"r": 14178.54, "u": 368, "c": 10507.93}, "Canada|FY2019|Components|Headsets": {"r": 14196.69, "u": 232, "c": 10651.47}, "Canada|FY2019|Components|Mountain Frames": {"r": 335593.86, "u": 775, "c": 298261.77}, "Canada|FY2019|Components|Road Frames": {"r": 434437.34, "u": 1447, "c": 402060.03}, "Canada|FY2019|Components|Wheels": {"r": 135394.66, "u": 1035, "c": 100824.93}, "Canada|FY2020|Accessories|Bike Racks": {"r": 44575.67, "u": 594, "c": 26658.72}, "Canada|FY2020|Accessories|Bike Stands": {"r": 5088.0, "u": 32, "c": 1902.91}, "Canada|FY2020|Accessories|Bottles and Cages": {"r": 8988.92, "u": 1549, "c": 3734.64}, "Canada|FY2020|Accessories|Cleaners": {"r": 3260.65, "u": 593, "c": 1763.17}, "Canada|FY2020|Accessories|Fenders": {"r": 8704.08, "u": 396, "c": 3255.32}, "Canada|FY2020|Accessories|Helmets": {"r": 53627.32, "u": 2077, "c": 27180.25}, "Canada|FY2020|Accessories|Hydration Packs": {"r": 18472.04, "u": 495, "c": 10180.32}, "Canada|FY2020|Accessories|Tires and Tubes": {"r": 39350.91, "u": 2849, "c": 14762.56}, "Canada|FY2020|Bikes|Mountain Bikes": {"r": 2059416.2, "u": 2082, "c": 1731957.97}, "Canada|FY2020|Bikes|Road Bikes": {"r": 1755864.12, "u": 2037, "c": 1787561.3}, "Canada|FY2020|Bikes|Touring Bikes": {"r": 1459339.71, "u": 1615, "c": 1506656.44}, "Canada|FY2020|Clothing|Caps": {"r": 4982.99, "u": 787, "c": 5447.85}, "Canada|FY2020|Clothing|Gloves": {"r": 16458.38, "u": 968, "c": 8866.2}, "Canada|FY2020|Clothing|Jerseys": {"r": 95724.1, "u": 2855, "c": 114666.44}, "Canada|FY2020|Clothing|Shorts": {"r": 69785.64, "u": 1591, "c": 41646.49}, "Canada|FY2020|Clothing|Socks": {"r": 3536.31, "u": 609, "c": 2047.64}, "Canada|FY2020|Clothing|Vests": {"r": 47975.1, "u": 1257, "c": 29852.49}, "Canada|FY2020|Components|Bottom Brackets": {"r": 8050.52, "u": 146, "c": 5957.39}, "Canada|FY2020|Components|Brakes": {"r": 10186.98, "u": 160, "c": 7565.76}, "Canada|FY2020|Components|Chains": {"r": 1141.54, "u": 94, "c": 844.74}, "Canada|FY2020|Components|Cranksets": {"r": 30745.65, "u": 164, "c": 22884.37}, "Canada|FY2020|Components|Derailleurs": {"r": 11200.84, "u": 188, "c": 8342.11}, "Canada|FY2020|Components|Handlebars": {"r": 16285.8, "u": 356, "c": 12064.0}, "Canada|FY2020|Components|Mountain Frames": {"r": 426320.32, "u": 1261, "c": 389845.25}, "Canada|FY2020|Components|Pedals": {"r": 28242.0, "u": 755, "c": 20967.29}, "Canada|FY2020|Components|Road Frames": {"r": 286433.54, "u": 710, "c": 290379.09}, "Canada|FY2020|Components|Saddles": {"r": 10665.57, "u": 416, "c": 7924.57}, "Canada|FY2020|Components|Touring Frames": {"r": 218320.06, "u": 489, "c": 219500.79}, "France|FY2018|Bikes|Mountain Bikes": {"r": 71770.32, "u": 22, "c": 40269.91}, "France|FY2018|Bikes|Road Bikes": {"r": 384933.4, "u": 141, "c": 233375.19}, "France|FY2019|Accessories|Bike Racks": {"r": 120.0, "u": 1, "c": 44.88}, "France|FY2019|Accessories|Bike Stands": {"r": 159.0, "u": 1, "c": 59.47}, "France|FY2019|Accessories|Bottles and Cages": {"r": 181.75, "u": 25, "c": 67.98}, "France|FY2019|Accessories|Cleaners": {"r": 23.85, "u": 3, "c": 8.92}, "France|FY2019|Accessories|Fenders": {"r": 43.96, "u": 2, "c": 16.44}, "France|FY2019|Accessories|Helmets": {"r": 6182.48, "u": 307, "c": 4247.15}, "France|FY2019|Accessories|Hydration Packs": {"r": 164.97, "u": 3, "c": 61.7}, "France|FY2019|Accessories|Locks": {"r": 1050.0, "u": 70, "c": 721.88}, "France|FY2019|Accessories|Pumps": {"r": 1071.25, "u": 90, "c": 742.13}, "France|FY2019|Accessories|Tires and Tubes": {"r": 390.48, "u": 20, "c": 146.04}, "France|FY2019|Bikes|Mountain Bikes": {"r": 618896.36, "u": 488, "c": 483589.54}, "France|FY2019|Bikes|Road Bikes": {"r": 1165619.7, "u": 1300, "c": 1018152.56}, "France|FY2019|Bikes|Touring Bikes": {"r": 12235.83, "u": 7, "c": 7605.79}, "France|FY2019|Clothing|Bib-Shorts": {"r": 10758.95, "u": 201, "c": 7461.3}, "France|FY2019|Clothing|Caps": {"r": 685.4, "u": 131, "c": 693.55}, "France|FY2019|Clothing|Gloves": {"r": 8188.05, "u": 415, "c": 5708.89}, "France|FY2019|Clothing|Jerseys": {"r": 8983.14, "u": 309, "c": 9079.71}, "France|FY2019|Clothing|Shorts": {"r": 6044.99, "u": 167, "c": 4134.0}, "France|FY2019|Clothing|Tights": {"r": 11791.67, "u": 270, "c": 8352.02}, "France|FY2019|Components|Forks": {"r": 4678.81, "u": 40, "c": 3462.32}, "France|FY2019|Components|Handlebars": {"r": 2604.88, "u": 67, "c": 1927.61}, "France|FY2019|Components|Headsets": {"r": 2882.08, "u": 45, "c": 2132.74}, "France|FY2019|Components|Mountain Frames": {"r": 85158.61, "u": 181, "c": 75620.84}, "France|FY2019|Components|Road Frames": {"r": 139799.61, "u": 429, "c": 129314.64}, "France|FY2019|Components|Wheels": {"r": 31885.22, "u": 251, "c": 23613.53}, "France|FY2020|Accessories|Bike Racks": {"r": 24306.62, "u": 342, "c": 15348.96}, "France|FY2020|Accessories|Bike Stands": {"r": 2862.0, "u": 18, "c": 1070.39}, "France|FY2020|Accessories|Bottles and Cages": {"r": 5439.46, "u": 886, "c": 2207.81}, "France|FY2020|Accessories|Cleaners": {"r": 1435.73, "u": 278, "c": 826.58}, "France|FY2020|Accessories|Fenders": {"r": 2198.0, "u": 100, "c": 822.05}, "France|FY2020|Accessories|Helmets": {"r": 33850.52, "u": 1214, "c": 15886.77}, "France|FY2020|Accessories|Hydration Packs": {"r": 8664.03, "u": 233, "c": 4791.95}, "France|FY2020|Accessories|Tires and Tubes": {"r": 23294.41, "u": 1797, "c": 8738.21}, "France|FY2020|Bikes|Mountain Bikes": {"r": 1221084.01, "u": 954, "c": 892807.3}, "France|FY2020|Bikes|Road Bikes": {"r": 1154823.9, "u": 1218, "c": 1041881.64}, "France|FY2020|Bikes|Touring Bikes": {"r": 1484877.85, "u": 1608, "c": 1495337.16}, "France|FY2020|Clothing|Caps": {"r": 3248.04, "u": 456, "c": 3156.57}, "France|FY2020|Clothing|Gloves": {"r": 7868.69, "u": 476, "c": 4359.83}, "France|FY2020|Clothing|Jerseys": {"r": 49978.02, "u": 1431, "c": 57549.56}, "France|FY2020|Clothing|Shorts": {"r": 23118.45, "u": 533, "c": 13951.97}, "France|FY2020|Clothing|Socks": {"r": 848.66, "u": 136, "c": 457.27}, "France|FY2020|Clothing|Vests": {"r": 23613.38, "u": 628, "c": 14914.37}, "France|FY2020|Components|Bottom Brackets": {"r": 4559.81, "u": 82, "c": 3374.26}, "France|FY2020|Components|Brakes": {"r": 7624.25, "u": 120, "c": 5674.32}, "France|FY2020|Components|Chains": {"r": 1231.65, "u": 102, "c": 916.63}, "France|FY2020|Components|Cranksets": {"r": 24647.51, "u": 131, "c": 18239.17}, "France|FY2020|Components|Derailleurs": {"r": 8605.68, "u": 144, "c": 6421.69}, "France|FY2020|Components|Handlebars": {"r": 7113.49, "u": 169, "c": 5263.99}, "France|FY2020|Components|Mountain Frames": {"r": 225261.6, "u": 608, "c": 205588.76}, "France|FY2020|Components|Pedals": {"r": 12089.7, "u": 330, "c": 8946.39}, "France|FY2020|Components|Road Frames": {"r": 130865.31, "u": 323, "c": 132466.99}, "France|FY2020|Components|Saddles": {"r": 5134.3, "u": 195, "c": 3799.39}, "France|FY2020|Components|Touring Frames": {"r": 176605.82, "u": 408, "c": 177189.82}, "Germany|FY2018|Bikes|Mountain Bikes": {"r": 107819.32, "u": 33, "c": 60497.27}, "Germany|FY2018|Bikes|Road Bikes": {"r": 444800.86, "u": 159, "c": 269684.89}, "Germany|FY2019|Accessories|Bike Racks": {"r": 120.0, "u": 1, "c": 44.88}, "Germany|FY2019|Accessories|Bottles and Cages": {"r": 287.61, "u": 39, "c": 107.57}, "Germany|FY2019|Accessories|Fenders": {"r": 65.94, "u": 3, "c": 24.66}, "Germany|FY2019|Accessories|Helmets": {"r": 804.77, "u": 23, "c": 300.98}, "Germany|FY2019|Accessories|Hydration Packs": {"r": 109.98, "u": 2, "c": 41.13}, "Germany|FY2019|Accessories|Tires and Tubes": {"r": 435.01, "u": 27, "c": 162.69}, "Germany|FY2019|Bikes|Mountain Bikes": {"r": 195300.5, "u": 97, "c": 105609.78}, "Germany|FY2019|Bikes|Road Bikes": {"r": 440804.92, "u": 262, "c": 271200.09}, "Germany|FY2019|Bikes|Touring Bikes": {"r": 24562.92, "u": 16, "c": 15268.31}, "Germany|FY2019|Clothing|Caps": {"r": 53.94, "u": 6, "c": 41.53}, "Germany|FY2019|Clothing|Gloves": {"r": 73.47, "u": 3, "c": 27.48}, "Germany|FY2019|Clothing|Jerseys": {"r": 773.85, "u": 15, "c": 595.86}, "Germany|FY2019|Clothing|Socks": {"r": 8.99, "u": 1, "c": 3.36}, "Germany|FY2019|Clothing|Vests": {"r": 190.5, "u": 3, "c": 71.25}, "Germany|FY2020|Accessories|Bike Racks": {"r": 17985.98, "u": 245, "c": 10995.6}, "Germany|FY2020|Accessories|Bike Stands": {"r": 3180.0, "u": 20, "c": 1189.32}, "Germany|FY2020|Accessories|Bottles and Cages": {"r": 5928.54, "u": 1001, "c": 2446.37}, "Germany|FY2020|Accessories|Cleaners": {"r": 1378.69, "u": 249, "c": 740.35}, "Germany|FY2020|Accessories|Fenders": {"r": 3472.84, "u": 158, "c": 1298.84}, "Germany|FY2020|Accessories|Helmets": {"r": 33998.85, "u": 1214, "c": 15886.77}, "Germany|FY2020|Accessories|Hydration Packs": {"r": 9030.51, "u": 257, "c": 5285.54}, "Germany|FY2020|Accessories|Tires and Tubes": {"r": 20516.93, "u": 1570, "c": 7696.67}, "Germany|FY2020|Bikes|Mountain Bikes": {"r": 894552.8, "u": 606, "c": 561963.92}, "Germany|FY2020|Bikes|Road Bikes": {"r": 669270.85, "u": 614, "c": 499972.81}, "Germany|FY2020|Bikes|Touring Bikes": {"r": 1574417.84, "u": 1675, "c": 1562468.9}, "Germany|FY2020|Clothing|Caps": {"r": 3866.03, "u": 549, "c": 3800.34}, "Germany|FY2020|Clothing|Gloves": {"r": 7622.29, "u": 464, "c": 4249.92}, "Germany|FY2020|Clothing|Jerseys": {"r": 51301.29, "u": 1490, "c": 59718.97}, "Germany|FY2020|Clothing|Shorts": {"r": 7657.37, "u": 182, "c": 4764.09}, "Germany|FY2020|Clothing|Socks": {"r": 777.19, "u": 124, "c": 416.93}, "Germany|FY2020|Clothing|Vests": {"r": 22859.92, "u": 615, "c": 14605.64}, "Germany|FY2020|Components|Bottom Brackets": {"r": 2591.73, "u": 45, "c": 1917.88}, "Germany|FY2020|Components|Brakes": {"r": 2939.4, "u": 46, "c": 2175.16}, "Germany|FY2020|Components|Chains": {"r": 522.19, "u": 43, "c": 386.42}, "Germany|FY2020|Components|Cranksets": {"r": 10999.46, "u": 56, "c": 8139.61}, "Germany|FY2020|Components|Derailleurs": {"r": 3344.74, "u": 57, "c": 2475.11}, "Germany|FY2020|Components|Handlebars": {"r": 4449.64, "u": 94, "c": 3292.74}, "Germany|FY2020|Components|Mountain Frames": {"r": 57716.04, "u": 169, "c": 52675.51}, "Germany|FY2020|Components|Pedals": {"r": 4316.68, "u": 103, "c": 3194.35}, "Germany|FY2020|Components|Road Frames": {"r": 36061.6, "u": 78, "c": 36470.29}, "Germany|FY2020|Components|Saddles": {"r": 3256.9, "u": 118, "c": 2410.11}, "Germany|FY2020|Components|Touring Frames": {"r": 208071.5, "u": 473, "c": 207863.44}, "United Kingdom|FY2018|Bikes|Mountain Bikes": {"r": 133037.98, "u": 42, "c": 74493.33}, "United Kingdom|FY2018|Bikes|Road Bikes": {"r": 460068.36, "u": 157, "c": 278954.35}, "United Kingdom|FY2019|Accessories|Bottles and Cages": {"r": 168.77, "u": 23, "c": 63.12}, "United Kingdom|FY2019|Accessories|Cleaners": {"r": 39.75, "u": 5, "c": 14.87}, "United Kingdom|FY2019|Accessories|Fenders": {"r": 43.96, "u": 2, "c": 16.44}, "United Kingdom|FY2019|Accessories|Helmets": {"r": 6033.1, "u": 288, "c": 3976.33}, "United Kingdom|FY2019|Accessories|Hydration Packs": {"r": 54.99, "u": 1, "c": 20.57}, "United Kingdom|FY2019|Accessories|Locks": {"r": 735.0, "u": 49, "c": 505.31}, "United Kingdom|FY2019|Accessories|Pumps": {"r": 707.65, "u": 59, "c": 486.51}, "United Kingdom|FY2019|Accessories|Tires and Tubes": {"r": 738.26, "u": 43, "c": 276.11}, "United Kingdom|FY2019|Bikes|Mountain Bikes": {"r": 796722.57, "u": 662, "c": 638376.84}, "United Kingdom|FY2019|Bikes|Road Bikes": {"r": 1081254.93, "u": 1097, "c": 896872.88}, "United Kingdom|FY2019|Bikes|Touring Bikes": {"r": 18377.28, "u": 14, "c": 11423.32}, "United Kingdom|FY2019|Clothing|Bib-Shorts": {"r": 8823.74, "u": 164, "c": 6087.83}, "United Kingdom|FY2019|Clothing|Caps": {"r": 688.51, "u": 126, "c": 677.56}, "United Kingdom|FY2019|Clothing|Gloves": {"r": 9676.5, "u": 486, "c": 6948.29}, "United Kingdom|FY2019|Clothing|Jerseys": {"r": 7447.5, "u": 248, "c": 7374.58}, "United Kingdom|FY2019|Clothing|Shorts": {"r": 3887.35, "u": 108, "c": 2672.56}, "United Kingdom|FY2019|Clothing|Socks": {"r": 8.99, "u": 1, "c": 3.36}, "United Kingdom|FY2019|Clothing|Tights": {"r": 9945.98, "u": 223, "c": 6898.15}, "United Kingdom|FY2019|Clothing|Vests": {"r": 63.5, "u": 1, "c": 23.75}, "United Kingdom|FY2019|Components|Forks": {"r": 5602.49, "u": 46, "c": 4145.85}, "United Kingdom|FY2019|Components|Handlebars": {"r": 5160.47, "u": 136, "c": 3834.55}, "United Kingdom|FY2019|Components|Headsets": {"r": 3707.2, "u": 65, "c": 2860.03}, "United Kingdom|FY2019|Components|Mountain Frames": {"r": 108940.56, "u": 236, "c": 96739.21}, "United Kingdom|FY2019|Components|Road Frames": {"r": 86205.01, "u": 264, "c": 79739.64}, "United Kingdom|FY2019|Components|Wheels": {"r": 36534.91, "u": 286, "c": 27188.37}, "United Kingdom|FY2020|Accessories|Bike Racks": {"r": 20340.66, "u": 268, "c": 12027.84}, "United Kingdom|FY2020|Accessories|Bike Stands": {"r": 4452.0, "u": 28, "c": 1665.05}, "United Kingdom|FY2020|Accessories|Bottles and Cages": {"r": 6993.29, "u": 1095, "c": 2758.69}, "United Kingdom|FY2020|Accessories|Cleaners": {"r": 1548.22, "u": 286, "c": 850.36}, "United Kingdom|FY2020|Accessories|Fenders": {"r": 3121.16, "u": 142, "c": 1167.31}, "United Kingdom|FY2020|Accessories|Helmets": {"r": 38847.4, "u": 1374, "c": 17980.58}, "United Kingdom|FY2020|Accessories|Hydration Packs": {"r": 9852.32, "u": 260, "c": 5347.24}, "United Kingdom|FY2020|Accessories|Tires and Tubes": {"r": 25546.54, "u": 1983, "c": 9573.67}, "United Kingdom|FY2020|Bikes|Mountain Bikes": {"r": 1467368.16, "u": 1222, "c": 1056800.56}, "United Kingdom|FY2020|Bikes|Road Bikes": {"r": 1345221.53, "u": 1373, "c": 1175263.42}, "United Kingdom|FY2020|Bikes|Touring Bikes": {"r": 1386539.05, "u": 1373, "c": 1304426.71}, "United Kingdom|FY2020|Clothing|Caps": {"r": 4140.53, "u": 562, "c": 3890.33}, "United Kingdom|FY2020|Clothing|Gloves": {"r": 8208.63, "u": 479, "c": 4387.3}, "United Kingdom|FY2020|Clothing|Jerseys": {"r": 52618.55, "u": 1477, "c": 59314.05}, "United Kingdom|FY2020|Clothing|Shorts": {"r": 22181.59, "u": 525, "c": 13742.56}, "United Kingdom|FY2020|Clothing|Socks": {"r": 1404.24, "u": 219, "c": 736.34}, "United Kingdom|FY2020|Clothing|Vests": {"r": 21972.7, "u": 573, "c": 13608.18}, "United Kingdom|FY2020|Components|Bottom Brackets": {"r": 4203.44, "u": 76, "c": 3110.55}, "United Kingdom|FY2020|Components|Brakes": {"r": 5687.1, "u": 89, "c": 4208.45}, "United Kingdom|FY2020|Components|Chains": {"r": 660.25, "u": 55, "c": 494.26}, "United Kingdom|FY2020|Components|Cranksets": {"r": 15591.98, "u": 86, "c": 11538.07}, "United Kingdom|FY2020|Components|Derailleurs": {"r": 5390.01, "u": 90, "c": 3988.61}, "United Kingdom|FY2020|Components|Handlebars": {"r": 6371.99, "u": 146, "c": 4715.27}, "United Kingdom|FY2020|Components|Mountain Frames": {"r": 174935.37, "u": 496, "c": 159877.97}, "United Kingdom|FY2020|Components|Pedals": {"r": 9606.67, "u": 259, "c": 7108.94}, "United Kingdom|FY2020|Components|Road Frames": {"r": 103686.54, "u": 245, "c": 104980.19}, "United Kingdom|FY2020|Components|Saddles": {"r": 4218.04, "u": 163, "c": 3121.35}, "United Kingdom|FY2020|Components|Touring Frames": {"r": 135337.75, "u": 323, "c": 136490.8}, "United States|FY2018|Accessories|Helmets": {"r": 27926.42, "u": 1384, "c": 16646.48}, "United States|FY2018|Bikes|Mountain Bikes": {"r": 7652508.06, "u": 3969, "c": 7548987.92}, "United States|FY2018|Bikes|Road Bikes": {"r": 7202676.99, "u": 7140, "c": 6313362.23}, "United States|FY2018|Clothing|Caps": {"r": 3758.84, "u": 726, "c": 4141.98}, "United States|FY2018|Clothing|Jerseys": {"r": 41675.62, "u": 1448, "c": 45936.93}, "United States|FY2018|Clothing|Socks": {"r": 5562.75, "u": 1016, "c": 3450.64}, "United States|FY2018|Components|Mountain Frames": {"r": 591661.79, "u": 788, "c": 510801.37}, "United States|FY2018|Components|Road Frames": {"r": 328439.0, "u": 1450, "c": 324059.82}, "United States|FY2019|Accessories|Bike Racks": {"r": 360.0, "u": 3, "c": 134.64}, "United States|FY2019|Accessories|Bike Stands": {"r": 318.0, "u": 2, "c": 118.93}, "United States|FY2019|Accessories|Bottles and Cages": {"r": 536.27, "u": 73, "c": 200.57}, "United States|FY2019|Accessories|Cleaners": {"r": 39.75, "u": 5, "c": 14.87}, "United States|FY2019|Accessories|Fenders": {"r": 483.56, "u": 22, "c": 180.85}, "United States|FY2019|Accessories|Helmets": {"r": 62670.91, "u": 3192, "c": 44267.54}, "United States|FY2019|Accessories|Hydration Packs": {"r": 384.93, "u": 7, "c": 143.96}, "United States|FY2019|Accessories|Locks": {"r": 10229.98, "u": 684, "c": 7053.75}, "United States|FY2019|Accessories|Pumps": {"r": 8600.31, "u": 719, "c": 5928.8}, "United States|FY2019|Accessories|Tires and Tubes": {"r": 1093.21, "u": 72, "c": 408.86}, "United States|FY2019|Bikes|Mountain Bikes": {"r": 7121354.7, "u": 6540, "c": 6184022.61}, "United States|FY2019|Bikes|Road Bikes": {"r": 10057913.08, "u": 13968, "c": 10129573.86}, "United States|FY2019|Bikes|Touring Bikes": {"r": 46178.01, "u": 29, "c": 28704.25}, "United States|FY2019|Clothing|Bib-Shorts": {"r": 106325.41, "u": 1982, "c": 73573.62}, "United States|FY2019|Clothing|Caps": {"r": 7626.99, "u": 1491, "c": 7827.95}, "United States|FY2019|Clothing|Gloves": {"r": 104349.6, "u": 5347, "c": 76657.53}, "United States|FY2019|Clothing|Jerseys": {"r": 86663.92, "u": 3028, "c": 88306.71}, "United States|FY2019|Clothing|Shorts": {"r": 51856.75, "u": 1447, "c": 35810.18}, "United States|FY2019|Clothing|Socks": {"r": 17.98, "u": 2, "c": 6.72}, "United States|FY2019|Clothing|Tights": {"r": 132361.44, "u": 2996, "c": 92676.47}, "United States|FY2019|Clothing|Vests": {"r": 317.5, "u": 5, "c": 118.74}, "United States|FY2019|Components|Forks": {"r": 51238.81, "u": 415, "c": 37991.86}, "United States|FY2019|Components|Handlebars": {"r": 55160.17, "u": 1310, "c": 40818.57}, "United States|FY2019|Components|Headsets": {"r": 40156.22, "u": 667, "c": 29849.92}, "United States|FY2019|Components|Mountain Frames": {"r": 1198428.64, "u": 2691, "c": 1064341.57}, "United States|FY2019|Components|Road Frames": {"r": 1345489.5, "u": 4347, "c": 1245011.51}, "United States|FY2019|Components|Wheels": {"r": 475255.27, "u": 3691, "c": 352102.88}, "United States|FY2020|Accessories|Bike Racks": {"r": 110880.52, "u": 1489, "c": 66826.32}, "United States|FY2020|Accessories|Bike Stands": {"r": 13197.0, "u": 83, "c": 4935.68}, "United States|FY2020|Accessories|Bottles and Cages": {"r": 24089.71, "u": 4160, "c": 10002.95}, "United States|FY2020|Accessories|Cleaners": {"r": 8385.98, "u": 1563, "c": 4647.27}, "United States|FY2020|Accessories|Fenders": {"r": 21254.66, "u": 967, "c": 7949.22}, "United States|FY2020|Accessories|Helmets": {"r": 136519.07, "u": 5247, "c": 68663.82}, "United States|FY2020|Accessories|Hydration Packs": {"r": 44828.83, "u": 1198, "c": 24638.43}, "United States|FY2020|Accessories|Tires and Tubes": {"r": 88138.18, "u": 6326, "c": 33079.0}, "United States|FY2020|Bikes|Mountain Bikes": {"r": 7854036.96, "u": 7660, "c": 6382976.9}, "United States|FY2020|Bikes|Road Bikes": {"r": 7814094.61, "u": 8916, "c": 7778410.27}, "United States|FY2020|Bikes|Touring Bikes": {"r": 6083848.85, "u": 6416, "c": 6179328.72}, "United States|FY2020|Clothing|Caps": {"r": 13005.68, "u": 2007, "c": 13893.06}, "United States|FY2020|Clothing|Gloves": {"r": 37182.61, "u": 2192, "c": 20077.19}, "United States|FY2020|Clothing|Jerseys": {"r": 250492.97, "u": 7375, "c": 296675.03}, "United States|FY2020|Clothing|Shorts": {"r": 192881.14, "u": 4573, "c": 119704.22}, "United States|FY2020|Clothing|Socks": {"r": 15562.51, "u": 2816, "c": 9468.24}, "United States|FY2020|Clothing|Vests": {"r": 121303.16, "u": 3163, "c": 75118.09}, "United States|FY2020|Components|Bottom Brackets": {"r": 28023.03, "u": 495, "c": 20737.06}, "United States|FY2020|Components|Brakes": {"r": 34021.68, "u": 533, "c": 25203.44}, "United States|FY2020|Components|Chains": {"r": 4972.0, "u": 410, "c": 3684.51}, "United States|FY2020|Components|Cranksets": {"r": 105118.64, "u": 582, "c": 77901.46}, "United States|FY2020|Components|Derailleurs": {"r": 34339.88, "u": 563, "c": 25411.52}, "United States|FY2020|Components|Handlebars": {"r": 56455.37, "u": 1239, "c": 41866.98}, "United States|FY2020|Components|Mountain Frames": {"r": 1345740.16, "u": 4141, "c": 1228810.03}, "United States|FY2020|Components|Pedals": {"r": 91526.48, "u": 2445, "c": 67756.21}, "United States|FY2020|Components|Road Frames": {"r": 839833.28, "u": 1957, "c": 849469.9}, "United States|FY2020|Components|Saddles": {"r": 30277.97, "u": 1170, "c": 22412.72}, "United States|FY2020|Components|Touring Frames": {"r": 777959.41, "u": 1750, "c": 780568.83}, "All|FY2018|Accessories|Helmets": {"r": 36814.85, "u": 1825, "c": 21950.74}, "All|FY2018|Bikes|Mountain Bikes": {"r": 10021244.0, "u": 5005, "c": 9490370.63}, "All|FY2018|Bikes|Road Bikes": {"r": 12569739.47, "u": 10530, "c": 10180212.89}, "All|FY2018|Clothing|Caps": {"r": 5081.05, "u": 985, "c": 5619.62}, "All|FY2018|Clothing|Jerseys": {"r": 54673.1, "u": 1902, "c": 60339.81}, "All|FY2018|Clothing|Socks": {"r": 6573.39, "u": 1197, "c": 4065.37}, "All|FY2018|Components|Mountain Frames": {"r": 720080.6, "u": 959, "c": 621669.62}, "All|FY2018|Components|Road Frames": {"r": 446684.71, "u": 1946, "c": 440728.93}, "All|FY2019|Accessories|Bike Racks": {"r": 1080.0, "u": 9, "c": 403.92}, "All|FY2019|Accessories|Bike Stands": {"r": 636.0, "u": 4, "c": 237.86}, "All|FY2019|Accessories|Bottles and Cages": {"r": 1766.6, "u": 240, "c": 660.72}, "All|FY2019|Accessories|Cleaners": {"r": 159.0, "u": 20, "c": 59.47}, "All|FY2019|Accessories|Fenders": {"r": 1099.0, "u": 50, "c": 411.02}, "All|FY2019|Accessories|Helmets": {"r": 99662.02, "u": 5009, "c": 69403.45}, "All|FY2019|Accessories|Hydration Packs": {"r": 1044.81, "u": 19, "c": 390.76}, "All|FY2019|Accessories|Locks": {"r": 16225.22, "u": 1086, "c": 11199.38}, "All|FY2019|Accessories|Pumps": {"r": 13514.69, "u": 1130, "c": 9317.87}, "All|FY2019|Accessories|Tires and Tubes": {"r": 3714.21, "u": 234, "c": 1389.12}, "All|FY2019|Bikes|Mountain Bikes": {"r": 11662826.95, "u": 10062, "c": 9661362.63}, "All|FY2019|Bikes|Road Bikes": {"r": 16747389.4, "u": 21176, "c": 15889574.84}, "All|FY2019|Bikes|Touring Bikes": {"r": 134665.26, "u": 84, "c": 83707.93}, "All|FY2019|Clothing|Bib-Shorts": {"r": 166739.71, "u": 3111, "c": 115483.12}, "All|FY2019|Clothing|Caps": {"r": 12166.28, "u": 2356, "c": 12409.19}, "All|FY2019|Clothing|Gloves": {"r": 155805.96, "u": 7954, "c": 113321.23}, "All|FY2019|Clothing|Jerseys": {"r": 137424.22, "u": 4764, "c": 139434.89}, "All|FY2019|Clothing|Shorts": {"r": 82248.57, "u": 2291, "c": 56700.01}, "All|FY2019|Clothing|Socks": {"r": 53.94, "u": 6, "c": 20.17}, "All|FY2019|Clothing|Tights": {"r": 201833.01, "u": 4562, "c": 141118.17}, "All|FY2019|Clothing|Vests": {"r": 952.5, "u": 15, "c": 356.23}, "All|FY2019|Components|Forks": {"r": 77931.69, "u": 634, "c": 57744.6}, "All|FY2019|Components|Handlebars": {"r": 77104.06, "u": 1881, "c": 57088.67}, "All|FY2019|Components|Headsets": {"r": 60942.2, "u": 1009, "c": 45494.15}, "All|FY2019|Components|Mountain Frames": {"r": 1728121.66, "u": 3883, "c": 1534963.39}, "All|FY2019|Components|Road Frames": {"r": 2005931.47, "u": 6487, "c": 1856125.82}, "All|FY2019|Components|Wheels": {"r": 679070.07, "u": 5263, "c": 503729.71}, "All|FY2020|Accessories|Bike Racks": {"r": 236016.16, "u": 3157, "c": 141686.16}, "All|FY2020|Accessories|Bike Stands": {"r": 38955.0, "u": 245, "c": 14569.17}, "All|FY2020|Accessories|Bottles and Cages": {"r": 62508.19, "u": 10312, "c": 25380.38}, "All|FY2020|Accessories|Cleaners": {"r": 18247.97, "u": 3299, "c": 9808.92}, "All|FY2020|Accessories|Fenders": {"r": 45520.58, "u": 2071, "c": 17024.66}, "All|FY2020|Accessories|Helmets": {"r": 347571.66, "u": 12707, "c": 166287.61}, "All|FY2020|Accessories|Hydration Packs": {"r": 104781.61, "u": 2742, "c": 56392.79}, "All|FY2020|Accessories|Tires and Tubes": {"r": 242740.32, "u": 17772, "c": 91016.73}, "All|FY2020|Bikes|Mountain Bikes": {"r": 14761372.99, "u": 13254, "c": 11360794.54}, "All|FY2020|Bikes|Road Bikes": {"r": 14561662.13, "u": 15442, "c": 13444100.51}, "All|FY2020|Bikes|Touring Bikes": {"r": 14161626.01, "u": 14667, "c": 13995305.63}, "All|FY2020|Clothing|Caps": {"r": 33982.12, "u": 4970, "c": 34403.83}, "All|FY2020|Clothing|Gloves": {"r": 86989.91, "u": 5029, "c": 46062.12}, "All|FY2020|Clothing|Jerseys": {"r": 560162.07, "u": 16045, "c": 645405.95}, "All|FY2020|Clothing|Shorts": {"r": 331273.95, "u": 7674, "c": 200876.93}, "All|FY2020|Clothing|Socks": {"r": 23117.8, "u": 4014, "c": 13496.27}, "All|FY2020|Clothing|Vests": {"r": 258535.87, "u": 6723, "c": 159664.53}, "All|FY2020|Components|Bottom Brackets": {"r": 51826.37, "u": 921, "c": 38351.55}, "All|FY2020|Components|Brakes": {"r": 66018.71, "u": 1035, "c": 48941.01}, "All|FY2020|Components|Chains": {"r": 9377.71, "u": 774, "c": 6955.63}, "All|FY2020|Components|Cranksets": {"r": 203942.62, "u": 1107, "c": 151163.81}, "All|FY2020|Components|Derailleurs": {"r": 70209.5, "u": 1166, "c": 52062.02}, "All|FY2020|Components|Handlebars": {"r": 93487.26, "u": 2069, "c": 69283.1}, "All|FY2020|Components|Mountain Frames": {"r": 2265469.88, "u": 6778, "c": 2069193.88}, "All|FY2020|Components|Pedals": {"r": 147483.91, "u": 3931, "c": 109232.94}, "All|FY2020|Components|Road Frames": {"r": 1397237.17, "u": 3314, "c": 1414127.42}, "All|FY2020|Components|Saddles": {"r": 55829.39, "u": 2145, "c": 41352.83}, "All|FY2020|Components|Touring Frames": {"r": 1642327.69, "u": 3725, "c": 1647901.09}, "Australia|All|Accessories|Bike Racks": {"r": 18406.7, "u": 223, "c": 10008.24}, "Australia|All|Accessories|Bike Stands": {"r": 10335.0, "u": 65, "c": 3865.29}, "Australia|All|Accessories|Bottles and Cages": {"r": 11607.54, "u": 1694, "c": 4431.62}, "Australia|All|Accessories|Cleaners": {"r": 2286.42, "u": 336, "c": 999.03}, "Australia|All|Accessories|Fenders": {"r": 7143.5, "u": 325, "c": 2671.66}, "Australia|All|Accessories|Helmets": {"r": 51848.18, "u": 1613, "c": 21108.2}, "Australia|All|Accessories|Hydration Packs": {"r": 14208.82, "u": 304, "c": 6252.16}, "Australia|All|Accessories|Tires and Tubes": {"r": 46801.99, "u": 3307, "c": 17506.46}, "Australia|All|Bikes|Mountain Bikes": {"r": 2972755.0, "u": 1430, "c": 1671941.43}, "Australia|All|Bikes|Road Bikes": {"r": 5007480.44, "u": 2605, "c": 3102402.45}, "Australia|All|Bikes|Touring Bikes": {"r": 2195635.3, "u": 1993, "c": 1961404.75}, "Australia|All|Clothing|Caps": {"r": 4828.75, "u": 619, "c": 4284.9}, "Australia|All|Clothing|Gloves": {"r": 9771.75, "u": 455, "c": 4167.48}, "Australia|All|Clothing|Jerseys": {"r": 60852.98, "u": 1432, "c": 58102.41}, "Australia|All|Clothing|Shorts": {"r": 15649.76, "u": 270, "c": 7067.6}, "Australia|All|Clothing|Socks": {"r": 1006.88, "u": 112, "c": 376.58}, "Australia|All|Clothing|Vests": {"r": 21065.62, "u": 491, "c": 11660.76}, "Australia|All|Components|Bottom Brackets": {"r": 4397.84, "u": 77, "c": 3254.4}, "Australia|All|Components|Brakes": {"r": 5559.3, "u": 87, "c": 4113.88}, "Australia|All|Components|Chains": {"r": 850.08, "u": 70, "c": 629.06}, "Australia|All|Components|Cranksets": {"r": 16839.37, "u": 88, "c": 12461.14}, "Australia|All|Components|Derailleurs": {"r": 7328.33, "u": 124, "c": 5422.97}, "Australia|All|Components|Handlebars": {"r": 2810.96, "u": 65, "c": 2080.11}, "Australia|All|Components|Mountain Frames": {"r": 35496.38, "u": 103, "c": 32396.37}, "Australia|All|Components|Pedals": {"r": 1702.39, "u": 39, "c": 1259.77}, "Australia|All|Components|Road Frames": {"r": 356.9, "u": 1, "c": 360.94}, "Australia|All|Components|Saddles": {"r": 2276.62, "u": 83, "c": 1684.7}, "Australia|All|Components|Touring Frames": {"r": 126033.14, "u": 282, "c": 126287.41}, "Canada|All|Accessories|Bike Racks": {"r": 44575.67, "u": 594, "c": 26658.72}, "Canada|All|Accessories|Bike Stands": {"r": 5088.0, "u": 32, "c": 1902.91}, "Canada|All|Accessories|Bottles and Cages": {"r": 9041.85, "u": 1556, "c": 3754.44}, "Canada|All|Accessories|Cleaners": {"r": 3268.6, "u": 594, "c": 1766.14}, "Canada|All|Accessories|Fenders": {"r": 8792.0, "u": 400, "c": 3288.2}, "Canada|All|Accessories|Helmets": {"r": 85366.83, "u": 3685, "c": 48677.2}, "Canada|All|Accessories|Hydration Packs": {"r": 18527.03, "u": 496, "c": 10200.88}, "Canada|All|Accessories|Locks": {"r": 4210.24, "u": 283, "c": 2918.44}, "Canada|All|Accessories|Pumps": {"r": 3135.48, "u": 262, "c": 2160.43}, "Canada|All|Accessories|Tires and Tubes": {"r": 39499.51, "u": 2861, "c": 14818.13}, "Canada|All|Bikes|Mountain Bikes": {"r": 5338237.22, "u": 4596, "c": 4810190.5}, "Canada|All|Bikes|Road Bikes": {"r": 6649827.43, "u": 8198, "c": 6504781.6}, "Canada|All|Bikes|Touring Bikes": {"r": 1469618.34, "u": 1620, "c": 1513045.64}, "Canada|All|Clothing|Bib-Shorts": {"r": 40831.61, "u": 764, "c": 28360.37}, "Canada|All|Clothing|Caps": {"r": 9326.74, "u": 1638, "c": 10024.86}, "Canada|All|Clothing|Gloves": {"r": 49854.27, "u": 2666, "c": 32799.45}, "Canada|All|Clothing|Jerseys": {"r": 141471.54, "u": 4458, "c": 162526.84}, "Canada|All|Clothing|Shorts": {"r": 90245.12, "u": 2160, "c": 55729.77}, "Canada|All|Clothing|Socks": {"r": 4546.95, "u": 790, "c": 2662.37}, "Canada|All|Clothing|Tights": {"r": 47733.92, "u": 1073, "c": 33191.54}, "Canada|All|Clothing|Vests": {"r": 48102.1, "u": 1259, "c": 29899.99}, "Canada|All|Components|Bottom Brackets": {"r": 8050.52, "u": 146, "c": 5957.39}, "Canada|All|Components|Brakes": {"r": 10186.98, "u": 160, "c": 7565.76}, "Canada|All|Components|Chains": {"r": 1141.54, "u": 94, "c": 844.74}, "Canada|All|Components|Cranksets": {"r": 30745.65, "u": 164, "c": 22884.37}, "Canada|All|Components|Derailleurs": {"r": 11200.84, "u": 188, "c": 8342.11}, "Canada|All|Components|Forks": {"r": 16411.58, "u": 133, "c": 12144.58}, "Canada|All|Components|Handlebars": {"r": 30464.34, "u": 724, "c": 22571.93}, "Canada|All|Components|Headsets": {"r": 14196.69, "u": 232, "c": 10651.47}, "Canada|All|Components|Mountain Frames": {"r": 890332.99, "u": 2207, "c": 798975.26}, "Canada|All|Components|Pedals": {"r": 28242.0, "u": 755, "c": 20967.29}, "Canada|All|Components|Road Frames": {"r": 839116.6, "u": 2653, "c": 809108.23}, "Canada|All|Components|Saddles": {"r": 10665.57, "u": 416, "c": 7924.57}, "Canada|All|Components|Touring Frames": {"r": 218320.06, "u": 489, "c": 219500.79}, "Canada|All|Components|Wheels": {"r": 135394.66, "u": 1035, "c": 100824.93}, "France|All|Accessories|Bike Racks": {"r": 24426.62, "u": 343, "c": 15393.84}, "France|All|Accessories|Bike Stands": {"r": 3021.0, "u": 19, "c": 1129.85}, "France|All|Accessories|Bottles and Cages": {"r": 5621.21, "u": 911, "c": 2275.79}, "France|All|Accessories|Cleaners": {"r": 1459.58, "u": 281, "c": 835.5}, "France|All|Accessories|Fenders": {"r": 2241.96, "u": 102, "c": 838.49}, "France|All|Accessories|Helmets": {"r": 40033.0, "u": 1521, "c": 20133.91}, "France|All|Accessories|Hydration Packs": {"r": 8829.0, "u": 236, "c": 4853.65}, "France|All|Accessories|Locks": {"r": 1050.0, "u": 70, "c": 721.88}, "France|All|Accessories|Pumps": {"r": 1071.25, "u": 90, "c": 742.13}, "France|All|Accessories|Tires and Tubes": {"r": 23684.89, "u": 1817, "c": 8884.25}, "France|All|Bikes|Mountain Bikes": {"r": 1911750.69, "u": 1464, "c": 1416666.75}, "France|All|Bikes|Road Bikes": {"r": 2705376.99, "u": 2659, "c": 2293409.4}, "France|All|Bikes|Touring Bikes": {"r": 1497113.68, "u": 1615, "c": 1502942.96}, "France|All|Clothing|Bib-Shorts": {"r": 10758.95, "u": 201, "c": 7461.3}, "France|All|Clothing|Caps": {"r": 3933.44, "u": 587, "c": 3850.12}, "France|All|Clothing|Gloves": {"r": 16056.75, "u": 891, "c": 10068.71}, "France|All|Clothing|Jerseys": {"r": 58961.17, "u": 1740, "c": 66629.27}, "France|All|Clothing|Shorts": {"r": 29163.44, "u": 700, "c": 18085.96}, "France|All|Clothing|Socks": {"r": 848.66, "u": 136, "c": 457.27}, "France|All|Clothing|Tights": {"r": 11791.67, "u": 270, "c": 8352.02}, "France|All|Clothing|Vests": {"r": 23613.38, "u": 628, "c": 14914.37}, "France|All|Components|Bottom Brackets": {"r": 4559.81, "u": 82, "c": 3374.26}, "France|All|Components|Brakes": {"r": 7624.25, "u": 120, "c": 5674.32}, "France|All|Components|Chains": {"r": 1231.65, "u": 102, "c": 916.63}, "France|All|Components|Cranksets": {"r": 24647.51, "u": 131, "c": 18239.17}, "France|All|Components|Derailleurs": {"r": 8605.68, "u": 144, "c": 6421.69}, "France|All|Components|Forks": {"r": 4678.81, "u": 40, "c": 3462.32}, "France|All|Components|Handlebars": {"r": 9718.37, "u": 236, "c": 7191.6}, "France|All|Components|Headsets": {"r": 2882.08, "u": 45, "c": 2132.74}, "France|All|Components|Mountain Frames": {"r": 310420.21, "u": 789, "c": 281209.6}, "France|All|Components|Pedals": {"r": 12089.7, "u": 330, "c": 8946.39}, "France|All|Components|Road Frames": {"r": 270664.93, "u": 752, "c": 261781.64}, "France|All|Components|Saddles": {"r": 5134.3, "u": 195, "c": 3799.39}, "France|All|Components|Touring Frames": {"r": 176605.82, "u": 408, "c": 177189.82}, "France|All|Components|Wheels": {"r": 31885.22, "u": 251, "c": 23613.53}, "Germany|All|Accessories|Bike Racks": {"r": 18105.98, "u": 246, "c": 11040.48}, "Germany|All|Accessories|Bike Stands": {"r": 3180.0, "u": 20, "c": 1189.32}, "Germany|All|Accessories|Bottles and Cages": {"r": 6216.15, "u": 1040, "c": 2553.94}, "Germany|All|Accessories|Cleaners": {"r": 1378.69, "u": 249, "c": 740.35}, "Germany|All|Accessories|Fenders": {"r": 3538.78, "u": 161, "c": 1323.5}, "Germany|All|Accessories|Helmets": {"r": 34803.62, "u": 1237, "c": 16187.75}, "Germany|All|Accessories|Hydration Packs": {"r": 9140.49, "u": 259, "c": 5326.67}, "Germany|All|Accessories|Tires and Tubes": {"r": 20951.94, "u": 1597, "c": 7859.36}, "Germany|All|Bikes|Mountain Bikes": {"r": 1197672.61, "u": 736, "c": 728070.97}, "Germany|All|Bikes|Road Bikes": {"r": 1554876.63, "u": 1035, "c": 1040857.79}, "Germany|All|Bikes|Touring Bikes": {"r": 1598980.76, "u": 1691, "c": 1577737.21}, "Germany|All|Clothing|Caps": {"r": 3919.97, "u": 555, "c": 3841.88}, "Germany|All|Clothing|Gloves": {"r": 7695.76, "u": 467, "c": 4277.39}, "Germany|All|Clothing|Jerseys": {"r": 52075.14, "u": 1505, "c": 60314.83}, "Germany|All|Clothing|Shorts": {"r": 7657.37, "u": 182, "c": 4764.09}, "Germany|All|Clothing|Socks": {"r": 786.18, "u": 125, "c": 420.29}, "Germany|All|Clothing|Vests": {"r": 23050.42, "u": 618, "c": 14676.88}, "Germany|All|Components|Bottom Brackets": {"r": 2591.73, "u": 45, "c": 1917.88}, "Germany|All|Components|Brakes": {"r": 2939.4, "u": 46, "c": 2175.16}, "Germany|All|Components|Chains": {"r": 522.19, "u": 43, "c": 386.42}, "Germany|All|Components|Cranksets": {"r": 10999.46, "u": 56, "c": 8139.61}, "Germany|All|Components|Derailleurs": {"r": 3344.74, "u": 57, "c": 2475.11}, "Germany|All|Components|Handlebars": {"r": 4449.64, "u": 94, "c": 3292.74}, "Germany|All|Components|Mountain Frames": {"r": 57716.04, "u": 169, "c": 52675.51}, "Germany|All|Components|Pedals": {"r": 4316.68, "u": 103, "c": 3194.35}, "Germany|All|Components|Road Frames": {"r": 36061.6, "u": 78, "c": 36470.29}, "Germany|All|Components|Saddles": {"r": 3256.9, "u": 118, "c": 2410.11}, "Germany|All|Components|Touring Frames": {"r": 208071.5, "u": 473, "c": 207863.44}, "United Kingdom|All|Accessories|Bike Racks": {"r": 20340.66, "u": 268, "c": 12027.84}, "United Kingdom|All|Accessories|Bike Stands": {"r": 4452.0, "u": 28, "c": 1665.05}, "United Kingdom|All|Accessories|Bottles and Cages": {"r": 7162.06, "u": 1118, "c": 2821.81}, "United Kingdom|All|Accessories|Cleaners": {"r": 1587.97, "u": 291, "c": 865.23}, "United Kingdom|All|Accessories|Fenders": {"r": 3165.12, "u": 144, "c": 1183.75}, "United Kingdom|All|Accessories|Helmets": {"r": 44880.5, "u": 1662, "c": 21956.91}, "United Kingdom|All|Accessories|Hydration Packs": {"r": 9907.31, "u": 261, "c": 5367.8}, "United Kingdom|All|Accessories|Locks": {"r": 735.0, "u": 49, "c": 505.31}, "United Kingdom|All|Accessories|Pumps": {"r": 707.65, "u": 59, "c": 486.51}, "United Kingdom|All|Accessories|Tires and Tubes": {"r": 26284.8, "u": 2026, "c": 9849.78}, "United Kingdom|All|Bikes|Mountain Bikes": {"r": 2397128.71, "u": 1926, "c": 1769670.73}, "United Kingdom|All|Bikes|Road Bikes": {"r": 2886544.83, "u": 2627, "c": 2351090.66}, "United Kingdom|All|Bikes|Touring Bikes": {"r": 1404916.33, "u": 1387, "c": 1315850.03}, "United Kingdom|All|Clothing|Bib-Shorts": {"r": 8823.74, "u": 164, "c": 6087.83}, "United Kingdom|All|Clothing|Caps": {"r": 4829.04, "u": 688, "c": 4567.89}, "United Kingdom|All|Clothing|Gloves": {"r": 17885.13, "u": 965, "c": 11335.59}, "United Kingdom|All|Clothing|Jerseys": {"r": 60066.06, "u": 1725, "c": 66688.62}, "United Kingdom|All|Clothing|Shorts": {"r": 26068.94, "u": 633, "c": 16415.11}, "United Kingdom|All|Clothing|Socks": {"r": 1413.23, "u": 220, "c": 739.71}, "United Kingdom|All|Clothing|Tights": {"r": 9945.98, "u": 223, "c": 6898.15}, "United Kingdom|All|Clothing|Vests": {"r": 22036.2, "u": 574, "c": 13631.93}, "United Kingdom|All|Components|Bottom Brackets": {"r": 4203.44, "u": 76, "c": 3110.55}, "United Kingdom|All|Components|Brakes": {"r": 5687.1, "u": 89, "c": 4208.45}, "United Kingdom|All|Components|Chains": {"r": 660.25, "u": 55, "c": 494.26}, "United Kingdom|All|Components|Cranksets": {"r": 15591.98, "u": 86, "c": 11538.07}, "United Kingdom|All|Components|Derailleurs": {"r": 5390.01, "u": 90, "c": 3988.61}, "United Kingdom|All|Components|Forks": {"r": 5602.49, "u": 46, "c": 4145.85}, "United Kingdom|All|Components|Handlebars": {"r": 11532.46, "u": 282, "c": 8549.83}, "United Kingdom|All|Components|Headsets": {"r": 3707.2, "u": 65, "c": 2860.03}, "United Kingdom|All|Components|Mountain Frames": {"r": 283875.94, "u": 732, "c": 256617.18}, "United Kingdom|All|Components|Pedals": {"r": 9606.67, "u": 259, "c": 7108.94}, "United Kingdom|All|Components|Road Frames": {"r": 189891.55, "u": 509, "c": 184719.83}, "United Kingdom|All|Components|Saddles": {"r": 4218.04, "u": 163, "c": 3121.35}, "United Kingdom|All|Components|Touring Frames": {"r": 135337.75, "u": 323, "c": 136490.8}, "United Kingdom|All|Components|Wheels": {"r": 36534.91, "u": 286, "c": 27188.37}, "United States|All|Accessories|Bike Racks": {"r": 111240.52, "u": 1492, "c": 66960.96}, "United States|All|Accessories|Bike Stands": {"r": 13515.0, "u": 85, "c": 5054.61}, "United States|All|Accessories|Bottles and Cages": {"r": 24625.98, "u": 4233, "c": 10203.51}, "United States|All|Accessories|Cleaners": {"r": 8425.73, "u": 1568, "c": 4662.13}, "United States|All|Accessories|Fenders": {"r": 21738.22, "u": 989, "c": 8130.07}, "United States|All|Accessories|Helmets": {"r": 227116.4, "u": 9823, "c": 129577.83}, "United States|All|Accessories|Hydration Packs": {"r": 45213.76, "u": 1205, "c": 24782.39}, "United States|All|Accessories|Locks": {"r": 10229.98, "u": 684, "c": 7053.75}, "United States|All|Accessories|Pumps": {"r": 8600.31, "u": 719, "c": 5928.8}, "United States|All|Accessories|Tires and Tubes": {"r": 89231.39, "u": 6398, "c": 33487.87}, "United States|All|Bikes|Mountain Bikes": {"r": 22627899.72, "u": 18169, "c": 20115987.43}, "United States|All|Bikes|Road Bikes": {"r": 25074684.68, "u": 30024, "c": 24221346.36}, "United States|All|Bikes|Touring Bikes": {"r": 6130026.86, "u": 6445, "c": 6208032.97}, "United States|All|Clothing|Bib-Shorts": {"r": 106325.41, "u": 1982, "c": 73573.62}, "United States|All|Clothing|Caps": {"r": 24391.51, "u": 4224, "c": 25862.98}, "United States|All|Clothing|Gloves": {"r": 141532.21, "u": 7539, "c": 96734.72}, "United States|All|Clothing|Jerseys": {"r": 378832.51, "u": 11851, "c": 430918.67}, "United States|All|Clothing|Shorts": {"r": 244737.89, "u": 6020, "c": 155514.4}, "United States|All|Clothing|Socks": {"r": 21143.24, "u": 3834, "c": 12925.6}, "United States|All|Clothing|Tights": {"r": 132361.44, "u": 2996, "c": 92676.47}, "United States|All|Clothing|Vests": {"r": 121620.66, "u": 3168, "c": 75236.83}, "United States|All|Components|Bottom Brackets": {"r": 28023.03, "u": 495, "c": 20737.06}, "United States|All|Components|Brakes": {"r": 34021.68, "u": 533, "c": 25203.44}, "United States|All|Components|Chains": {"r": 4972.0, "u": 410, "c": 3684.51}, "United States|All|Components|Cranksets": {"r": 105118.64, "u": 582, "c": 77901.46}, "United States|All|Components|Derailleurs": {"r": 34339.88, "u": 563, "c": 25411.52}, "United States|All|Components|Forks": {"r": 51238.81, "u": 415, "c": 37991.86}, "United States|All|Components|Handlebars": {"r": 111615.55, "u": 2549, "c": 82685.55}, "United States|All|Components|Headsets": {"r": 40156.22, "u": 667, "c": 29849.92}, "United States|All|Components|Mountain Frames": {"r": 3135830.59, "u": 7620, "c": 2803952.97}, "United States|All|Components|Pedals": {"r": 91526.48, "u": 2445, "c": 67756.21}, "United States|All|Components|Road Frames": {"r": 2513761.78, "u": 7754, "c": 2418541.23}, "United States|All|Components|Saddles": {"r": 30277.97, "u": 1170, "c": 22412.72}, "United States|All|Components|Touring Frames": {"r": 777959.41, "u": 1750, "c": 780568.83}, "United States|All|Components|Wheels": {"r": 475255.27, "u": 3691, "c": 352102.88}, "All|All|Accessories|Bike Racks": {"r": 237096.16, "u": 3166, "c": 142090.08}, "All|All|Accessories|Bike Stands": {"r": 39591.0, "u": 249, "c": 14807.03}, "All|All|Accessories|Bottles and Cages": {"r": 64274.79, "u": 10552, "c": 26041.1}, "All|All|Accessories|Cleaners": {"r": 18406.97, "u": 3319, "c": 9868.38}, "All|All|Accessories|Fenders": {"r": 46619.58, "u": 2121, "c": 17435.68}, "All|All|Accessories|Helmets": {"r": 484048.53, "u": 19541, "c": 257641.8}, "All|All|Accessories|Hydration Packs": {"r": 105826.42, "u": 2761, "c": 56783.55}, "All|All|Accessories|Locks": {"r": 16225.22, "u": 1086, "c": 11199.38}, "All|All|Accessories|Pumps": {"r": 13514.69, "u": 1130, "c": 9317.87}, "All|All|Accessories|Tires and Tubes": {"r": 246454.53, "u": 18006, "c": 92405.85}, "All|All|Bikes|Mountain Bikes": {"r": 36445443.94, "u": 28321, "c": 30512527.8}, "All|All|Bikes|Road Bikes": {"r": 43878791.0, "u": 47148, "c": 39513888.24}, "All|All|Bikes|Touring Bikes": {"r": 14296291.27, "u": 14751, "c": 14079013.56}, "All|All|Clothing|Bib-Shorts": {"r": 166739.71, "u": 3111, "c": 115483.12}, "All|All|Clothing|Caps": {"r": 51229.45, "u": 8311, "c": 52432.64}, "All|All|Clothing|Gloves": {"r": 242795.87, "u": 12983, "c": 159383.35}, "All|All|Clothing|Jerseys": {"r": 752259.39, "u": 22711, "c": 845180.65}, "All|All|Clothing|Shorts": {"r": 413522.53, "u": 9965, "c": 257576.94}, "All|All|Clothing|Socks": {"r": 29745.13, "u": 5217, "c": 17581.82}, "All|All|Clothing|Tights": {"r": 201833.01, "u": 4562, "c": 141118.17}, "All|All|Clothing|Vests": {"r": 259488.37, "u": 6738, "c": 160020.76}, "All|All|Components|Bottom Brackets": {"r": 51826.37, "u": 921, "c": 38351.55}, "All|All|Components|Brakes": {"r": 66018.71, "u": 1035, "c": 48941.01}, "All|All|Components|Chains": {"r": 9377.71, "u": 774, "c": 6955.63}, "All|All|Components|Cranksets": {"r": 203942.62, "u": 1107, "c": 151163.81}, "All|All|Components|Derailleurs": {"r": 70209.5, "u": 1166, "c": 52062.02}, "All|All|Components|Forks": {"r": 77931.69, "u": 634, "c": 57744.6}, "All|All|Components|Handlebars": {"r": 170591.32, "u": 3950, "c": 126371.77}, "All|All|Components|Headsets": {"r": 60942.2, "u": 1009, "c": 45494.15}, "All|All|Components|Mountain Frames": {"r": 4713672.15, "u": 11620, "c": 4225826.89}, "All|All|Components|Pedals": {"r": 147483.91, "u": 3931, "c": 109232.94}, "All|All|Components|Road Frames": {"r": 3849853.34, "u": 11747, "c": 3710982.17}, "All|All|Components|Saddles": {"r": 55829.39, "u": 2145, "c": 41352.83}, "All|All|Components|Touring Frames": {"r": 1642327.69, "u": 3725, "c": 1647901.09}, "All|All|Components|Wheels": {"r": 679070.07, "u": 5263, "c": 503729.71}};
+
+    const CAT_SUB = {"Bikes": ["Mountain Bikes", "Road Bikes", "Touring Bikes"], "Components": ["Bottom Brackets", "Brakes", "Chains", "Cranksets", "Derailleurs", "Forks", "Handlebars", "Headsets", "Mountain Frames", "Pedals", "Road Frames", "Saddles", "Touring Frames", "Wheels"], "Clothing": ["Bib-Shorts", "Caps", "Gloves", "Jerseys", "Shorts", "Socks", "Tights", "Vests"], "Accessories": ["Bike Racks", "Bike Stands", "Bottles and Cages", "Cleaners", "Fenders", "Helmets", "Hydration Packs", "Locks", "Pumps", "Tires and Tubes"]};
+
+    const COUNTRIES = ['Australia','Canada','France','Germany','United Kingdom','United States'];
+    const FYS = ['FY2018','FY2019','FY2020'];
+    const CATS = ['Bikes','Components','Clothing','Accessories'];
+    const BIZ_TYPES = ['Value Added Reseller','Warehouse','Specialty Bike Shop','Direct'];
+
+    // ── STATE ─────────────────────────────────────────────────────────────
+    let selectedCountry = null;
+    let sortCol = 'revenue', sortAsc = false;
+    let dsSortCol = 'r', dsSortAsc = false;
+    const expand = {Bikes:true,Components:false,Clothing:false,Accessories:false};
+    const dsExpand = {Bikes:true,Components:false,Clothing:false,Accessories:false};
+
+    // ── HELPERS ───────────────────────────────────────────────────────────
+    const get = (country,fy,cat) => D[`${country}|${fy}|${cat}`] || {r:0,u:0,c:0};
+    const getBiz = (country,fy,cat,biz) => BIZ[`${country}|${fy}|${cat}|${biz}`] || 0;
+    const getSub = (country,fy,cat,sub) => SUB[`${country}|${fy}|${cat}|${sub}`] || {r:0,u:0,c:0};
+
+    function lookup(country, fy, cat) {
+      const c = country || 'All', f = fy || 'All', k = cat || 'All';
+      return get(c, f, k);
+    }
+
+    function fmtM(n) {
+      if(n>=1e6) return '$'+(n/1e6).toFixed(2)+'M';
+      if(n>=1e3) return '$'+(n/1e3).toFixed(1)+'K';
+      return '$'+n.toFixed(2);
+    }
+    function fmtFull(n) { return '$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+    function fmtK(n) { return n>=1e3?(n/1e3).toFixed(0)+'K':n.toLocaleString(); }
+    function pct(n) { return n.toFixed(2)+'%'; }
+
+    // ── KPI ───────────────────────────────────────────────────────────────
+    function updateKPI() {
+      const fy  = document.getElementById('fyFilter').value;
+      const cat = document.getElementById('catFilter').value;
+      const c   = selectedCountry || 'All';
+      const f   = fy  === 'All' ? 'All' : fy;
+      const k   = cat === 'All' ? 'All' : cat;
+      const d   = get(c, f, k);
+      const profit = d.r - d.c;
+      const pm     = d.r > 0 ? profit/d.r*100 : 0;
+      const avg    = d.u > 0 ? d.r/d.u : 0;
+      document.getElementById('kv-rev').textContent    = fmtM(d.r);
+      document.getElementById('kv-units').textContent  = fmtK(d.u);
+      document.getElementById('kv-avg').textContent    = '$'+avg.toFixed(2);
+      document.getElementById('kv-profit').textContent = fmtM(profit);
+      document.getElementById('kv-pm').textContent     = pct(pm);
+    }
+
+    // ── YEAR CHART ────────────────────────────────────────────────────────
+    let chart;
+    function updateChart() {
+      const fy  = document.getElementById('fyFilter').value;
+      const cat = document.getElementById('catFilter').value;
+      const c   = selectedCountry || 'All';
+      const k   = cat === 'All' ? 'All' : cat;
+      const years = fy === 'All' ? FYS : [fy];
+      const revs  = years.map(f => get(c, f, k).r);
+      if (chart) chart.destroy();
+      const ctx = document.getElementById('yearChart').getContext('2d');
+      chart = new Chart(ctx, {
+        type:'bar',
+        data:{ labels:years, datasets:[{data:revs, backgroundColor:'#1e4fa3', borderRadius:3, borderSkipped:false}] },
+        options:{
+          responsive:true, maintainAspectRatio:false,
+          plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+fmtM(c.raw)}}},
+          scales:{
+            x:{grid:{display:false},ticks:{font:{family:'Barlow',size:11},color:'#3a4f72'}},
+            y:{grid:{color:'#e8eef8'},ticks:{font:{family:'Barlow',size:10},color:'#6b7fa8',callback:v=>v>=1e6?'$'+(v/1e6).toFixed(0)+'M':v}}
+          },
+          animation:{duration:500,easing:'easeInOutQuart'}
+        },
+        plugins:[{id:'topLbls',afterDatasetsDraw(ch){
+          const {ctx,data}=ch; ctx.save();
+          ctx.font='600 11px Barlow'; ctx.fillStyle='#3a4f72'; ctx.textAlign='center';
+          data.datasets[0].data.forEach((v,i)=>{
+            const m=ch.getDatasetMeta(0),b=m.data[i];
+            ctx.fillText(fmtM(v),b.x,b.y-5);
+          });
+          ctx.restore();
+        }}]
+      });
+    }
+
+    // ── CATEGORY TABLE ────────────────────────────────────────────────────
+    function updateCatTable() {
+      const fy  = document.getElementById('fyFilter').value;
+      const cat = document.getElementById('catFilter').value;
+      const c   = selectedCountry || 'All';
+      const f   = fy === 'All' ? 'All' : fy;
+      const tbody = document.getElementById('catBody');
+      tbody.innerHTML = '';
+      const showCats = cat === 'All' ? CATS : [cat];
+      let maxRev = 0;
+      showCats.forEach(k => { const d=get(c,f,k); if(d.r>maxRev) maxRev=d.r; });
+      let grandTotal = 0;
+      showCats.forEach(k => {
+        const d = get(c, f, k);
+        grandTotal += d.r;
+        const isOpen = expand[k];
+        const bw = maxRev > 0 ? Math.round(d.r/maxRev*100) : 0;
+        const tr = document.createElement('tr');
+        tr.className = 'par';
+        tr.innerHTML = `<td><span class="tog${isOpen?' open':''}" onclick="toggleCat('${k}')">${k}</span></td>
+          <td class="r">${fmtFull(d.r)}</td>
+          <td><div class="bwrap"><div class="bbg"><div class="bfill" style="width:${bw}%"></div></div></div></td>`;
+        tbody.appendChild(tr);
+        if(isOpen) {
+          BIZ_TYPES.forEach(biz => {
+            const rev = getBiz(c, f, k, biz);
+            if(rev <= 0) return;
+            const bw2 = maxRev > 0 ? Math.round(rev/maxRev*100) : 0;
+            const cr = document.createElement('tr');
+            cr.className = 'chi';
+            cr.innerHTML = `<td>${biz}</td><td class="r">${fmtFull(rev)}</td>
+              <td><div class="bwrap"><div class="bbg"><div class="bfill" style="width:${bw2}%"></div></div></div></td>`;
+            tbody.appendChild(cr);
+          });
+        }
+      });
+      const tr = document.createElement('tr');
+      tr.className = 'tot';
+      tr.innerHTML = `<td>Total</td><td class="r">${fmtFull(grandTotal)}</td><td></td>`;
+      tbody.appendChild(tr);
+    }
+
+    function toggleCat(k) { expand[k]=!expand[k]; updateCatTable(); }
+
+    // ── COUNTRY TABLE ─────────────────────────────────────────────────────
+    function getCountryRow(country) {
+      const fy  = document.getElementById('fyFilter').value;
+      const cat = document.getElementById('catFilter').value;
+      const f = fy === 'All' ? 'All' : fy;
+      const k = cat === 'All' ? 'All' : cat;
+      const d = get(country, f, k);
+      const profit = d.r - d.c;
+      const pm = d.r > 0 ? profit/d.r*100 : 0;
+      return { name:country, revenue:d.r, units:d.u, profit, pm };
+    }
+
+    function updateCountryTable() {
+      const rows = COUNTRIES.map(getCountryRow);
+      rows.sort((a,b) => {
+        let v = 0;
+        if(sortCol==='name') v=a.name.localeCompare(b.name);
+        else v = a[sortCol]-b[sortCol];
+        return sortAsc ? v : -v;
+      });
+      ['name','revenue','units','profit','pm'].forEach(col => {
+        const el = document.getElementById('si-'+col);
+        if(el){ el.textContent = sortAsc ? '▲' : '▼'; el.className = 'sort-icon'+(col===sortCol?' active':''); }
+      });
+      const tbody = document.getElementById('ctBody');
+      tbody.innerHTML = '';
+      let totR=0,totU=0,totP=0;
+      rows.forEach(row => {
+        totR+=row.revenue; totU+=row.units; totP+=row.profit;
+        const tr = document.createElement('tr');
+        tr.className = 'data-row'+(selectedCountry===row.name?' selected':'');
+        tr.innerHTML = `<td>${row.name}</td><td class="r">${fmtFull(row.revenue)}</td>
+          <td class="r">${row.units.toLocaleString()}</td>
+          <td class="r">${fmtFull(row.profit)}</td>
+          <td class="r">${pct(row.pm)}</td>`;
+        tr.onclick = () => selectCountry(row.name);
+        tbody.appendChild(tr);
+      });
+      const totPM = totR > 0 ? totP/totR*100 : 0;
+      const foot = document.createElement('tr');
+      foot.className = 'foot';
+      foot.innerHTML = `<td><b>Total</b></td><td class="r">${fmtFull(totR)}</td>
+        <td class="r">${totU.toLocaleString()}</td>
+        <td class="r">${fmtFull(totP)}</td>
+        <td class="r">${pct(totPM)}</td>`;
+      tbody.appendChild(foot);
+    }
+
+    function sortCountry(col) {
+      if(sortCol===col) sortAsc=!sortAsc;
+      else { sortCol=col; sortAsc=false; }
+      updateCountryTable();
+    }
+
+    // ── COUNTRY SELECTION ─────────────────────────────────────────────────
+    function selectCountry(name) {
+      if(selectedCountry===name) { clearCountry(); return; }
+      selectedCountry = name;
+      const badge = document.getElementById('badge-country');
+      const label = document.getElementById('badge-country-label');
+      label.textContent = name;
+      badge.classList.add('show');
+      refresh();
+    }
+    function clearCountry() {
+      selectedCountry = null;
+      document.getElementById('badge-country').classList.remove('show');
+      refresh();
+    }
+
+    // ── COMPLETE DATASET TABLE ────────────────────────────────────────────
+    function updateDS() {
+      const fy  = document.getElementById('fyFilter').value;
+      const cat = document.getElementById('catFilter').value;
+      const c   = selectedCountry || 'All';
+      const f   = fy === 'All' ? 'All' : fy;
+
+      const showCats = cat === 'All' ? CATS : [cat];
+
+      // Build rows per category with subcategory data
+      let catRows = showCats.map(k => {
+        const catD = get(c, f, k);
+        const subs = CAT_SUB[k].map(sub => {
+          const sd = getSub(c, f, k, sub);
+          const profit = sd.r - sd.c;
+          const pm = sd.r > 0 ? profit/sd.r*100 : 0;
+          return { name: sub, r: sd.r, u: sd.u, c: sd.c, profit, pm };
+        }).filter(s => s.r > 0);
+        const profit = catD.r - catD.c;
+        const pm = catD.r > 0 ? profit/catD.r*100 : 0;
+        return { cat: k, r: catD.r, u: catD.u, c: catD.c, profit, pm, subs };
+      });
+
+      // Sort categories
+      catRows.sort((a, b) => {
+        const v = dsSortCol === 'cat' ? a.cat.localeCompare(b.cat) : a[dsSortCol] - b[dsSortCol];
+        return dsSortAsc ? v : -v;
+      });
+
+      // Update sort icons
+      ['cat','r','u','c','profit','pm'].forEach(col => {
+        const el = document.getElementById('dsi-'+col);
+        if(el){ el.textContent = dsSortAsc ? '▲' : '▼'; el.className = 'sort-icon'+(col===dsSortCol?' active':''); }
+      });
+
+      const totalRev = catRows.reduce((s, r) => s + r.r, 0);
+      const tbody = document.getElementById('dsBody');
+      tbody.innerHTML = '';
+
+      catRows.forEach(row => {
+        if(row.r === 0) return;
+        const share = totalRev > 0 ? (row.r/totalRev*100).toFixed(1) : '0.0';
+        const isOpen = dsExpand[row.cat];
+        const tr = document.createElement('tr');
+        tr.className = 'ds-cat';
+        tr.onclick = () => { dsExpand[row.cat] = !dsExpand[row.cat]; updateDS(); };
+        tr.innerHTML = `
+          <td><span class="ds-tog${isOpen?' open':''}">${row.cat}</span></td>
+          <td class="r">${fmtFull(row.r)}</td>
+          <td class="r">${row.u.toLocaleString()}</td>
+          <td class="r">${fmtFull(row.c)}</td>
+          <td class="r">${fmtFull(row.profit)}</td>
+          <td class="r">${pct(row.pm)}</td>
+          <td class="r">${share}%</td>`;
+        tbody.appendChild(tr);
+
+        if(isOpen) {
+          // Sort subcategories by same column if applicable
+          let subs = [...row.subs];
+          if(dsSortCol !== 'cat') subs.sort((a,b) => dsSortAsc ? a[dsSortCol]-b[dsSortCol] : b[dsSortCol]-a[dsSortCol]);
+
+          subs.forEach(sub => {
+            const subShare = totalRev > 0 ? (sub.r/totalRev*100).toFixed(1) : '0.0';
+            const sr = document.createElement('tr');
+            sr.className = 'ds-sub';
+            sr.innerHTML = `
+              <td>${sub.name}</td>
+              <td class="r">${fmtFull(sub.r)}</td>
+              <td class="r">${sub.u.toLocaleString()}</td>
+              <td class="r">${fmtFull(sub.c)}</td>
+              <td class="r">${fmtFull(sub.profit)}</td>
+              <td class="r">${pct(sub.pm)}</td>
+              <td class="r">${subShare}%</td>`;
+            tbody.appendChild(sr);
+          });
+        }
+      });
+
+      // Total row
+      const totProfit = catRows.reduce((s,r)=>s+r.profit,0);
+      const totU = catRows.reduce((s,r)=>s+r.u,0);
+      const totC = catRows.reduce((s,r)=>s+r.c,0);
+      const totPM = totalRev > 0 ? totProfit/totalRev*100 : 0;
+      const foot = document.createElement('tr');
+      foot.className = 'ds-tot';
+      foot.innerHTML = `<td>Grand Total</td>
+        <td class="r">${fmtFull(totalRev)}</td>
+        <td class="r">${totU.toLocaleString()}</td>
+        <td class="r">${fmtFull(totC)}</td>
+        <td class="r">${fmtFull(totProfit)}</td>
+        <td class="r">${pct(totPM)}</td>
+        <td class="r">100.0%</td>`;
+      tbody.appendChild(foot);
+    }
+
+    function sortDS(col) {
+      if(dsSortCol===col) dsSortAsc=!dsSortAsc;
+      else { dsSortCol=col; dsSortAsc=false; }
+      updateDS();
+    }
+
+    // ── INSIGHT ───────────────────────────────────────────────────────────
+    function updateInsight() {
+      const box = document.getElementById('insight');
+      const c = selectedCountry;
+      if(c) {
+        const rows = FYS.map(f => ({ fy:f, r: get(c,f,'All').r })).filter(x=>x.r>0).sort((a,b)=>b.r-a.r);
+        const top = rows[0]; const bot = rows[rows.length-1];
+        const pctDiff = bot.r>0 ? ((top.r-bot.r)/bot.r*100).toFixed(2) : '–';
+        const total = get(c,'All','All'); const grand = get('All','All','All');
+        const share = grand.r>0 ? (total.r/grand.r*100).toFixed(2) : '–';
+        box.innerHTML = `<p><span class="il">${c}</span> total revenue: <span class="il">${fmtM(total.r)}</span></p>
+          <p>${top.fy} was the highest year at <span class="il">${fmtM(top.r)}</span>, ${bot.fy} was the lowest at <span class="il">${fmtM(bot.r)}</span> — a <span class="il">${pctDiff}%</span> difference.</p>
+          <p><span class="il">${c}</span> accounts for <span class="il">${share}%</span> of total global revenue.</p>
+          <p>Click the row again or ✕ above to clear the filter.</p>`;
+      } else {
+        const fy18=get('All','FY2018','All'), fy19=get('All','FY2019','All'), fy20=get('All','FY2020','All');
+        const pctDiff = fy18.r>0 ? ((fy20.r-fy18.r)/fy18.r*100).toFixed(2) : '–';
+        const share20 = get('All','All','All').r>0 ? (fy20.r/get('All','All','All').r*100).toFixed(2) : '–';
+        box.innerHTML = `<p>At <span class="il">${fmtM(fy20.r)}</span>, FY2020 had the highest Total Revenue and was <span class="il">${pctDiff}%</span> higher than FY2018, which had the lowest at <span class="il">${fmtM(fy18.r)}</span>.</p>
+          <p>FY2020: <span class="il">${fmtM(fy20.r)}</span> · FY2019: <span class="il">${fmtM(fy19.r)}</span> · FY2018: <span class="il">${fmtM(fy18.r)}</span>.</p>
+          <p><span class="il">FY2020</span> accounted for <span class="il">${share20}%</span> of Total Revenue.</p>
+          <p>👆 Click any country row to filter all visuals.</p>`;
+      }
+    }
+
+    // ── MASTER REFRESH ────────────────────────────────────────────────────
+    function refresh() {
+      updateKPI();
+      updateChart();
+      updateCatTable();
+      updateCountryTable();
+      updateDS();
+      updateInsight();
+    }
+
+
+    // ── COUNTRY COORDINATES & ZOOM ────────────────────────────────────────
+    const COUNTRY_VIEW = {
+      'United States': { center: [39.5, -98.35], zoom: 4 },
+      'Canada':        { center: [56.0, -96.0],  zoom: 4 },
+      'Australia':     { center: [-25.0, 134.0], zoom: 4 },
+      'France':        { center: [46.5, 2.3],    zoom: 5 },
+      'Germany':       { center: [51.2, 10.4],   zoom: 5 },
+      'United Kingdom':{ center: [54.5, -2.5],   zoom: 5 },
+    };
+    const WORLD_VIEW = { center: [20, 10], zoom: 2 };
+
+    // ── LEAFLET MAP INIT ─────────────────────────────────────────────────
+    let leafMap = null;
+    let markers = [];
+    let geojsonLayer = null;
+
+    function initMap() {
+      leafMap = L.map('salesMap', {
+        center: WORLD_VIEW.center,
+        zoom: WORLD_VIEW.zoom,
+        zoomControl: true,
+        scrollWheelZoom: false,
+        attributionControl: false
+      });
+
+      L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+        attribution: '©OpenStreetMap ©CartoDB',
+        subdomains: 'abcd',
+        maxZoom: 19
+      }).addTo(leafMap);
+
+      L.control.attribution({ position: 'bottomright', prefix: false }).addTo(leafMap);
+
+      updateMapMarkers();
+    }
+
+    function getUnitsForCountry(country) {
+      const fy  = document.getElementById('fyFilter').value;
+      const cat = document.getElementById('catFilter').value;
+      const f = fy === 'All' ? 'All' : fy;
+      const k = cat === 'All' ? 'All' : cat;
+      return get(country, f, k).u || 0;
+    }
+
+    function updateMapMarkers() {
+      if (!leafMap) return;
+
+      // Clear old markers
+      markers.forEach(m => leafMap.removeLayer(m));
+      markers = [];
+
+      const allUnits = COUNTRIES.map(c => getUnitsForCountry(c));
+      const maxUnits = Math.max(...allUnits);
+
+      COUNTRIES.forEach((country, i) => {
+        const units = allUnits[i];
+        if (units === 0) return;
+        const view = COUNTRY_VIEW[country];
+        if (!view) return;
+
+        const radius = 8 + (units / maxUnits) * 28;
+        const isSelected = selectedCountry === country;
+
+        const circle = L.circleMarker(view.center, {
+          radius: radius,
+          fillColor: isSelected ? '#e8b84b' : '#2563c7',
+          color: '#fff',
+          weight: 2,
+          opacity: 1,
+          fillOpacity: isSelected ? 0.9 : 0.72
+        }).addTo(leafMap);
+
+        const revData = get(country, document.getElementById('fyFilter').value === 'All' ? 'All' : document.getElementById('fyFilter').value, document.getElementById('catFilter').value === 'All' ? 'All' : document.getElementById('catFilter').value);
+        const profit = revData.r - revData.c;
+        const pm = revData.r > 0 ? (profit/revData.r*100).toFixed(1) : '0.0';
+
+        circle.bindTooltip(`<b>${country}</b><br>Units: ${units.toLocaleString()}<br>Revenue: ${fmtM(revData.r)}<br>Margin: ${pm}%`, {
+          sticky: true,
+          className: 'map-tooltip'
+        });
+
+        circle.on('click', () => selectCountry(country));
+        markers.push(circle);
+      });
+
+      // Update title
+      const titleEl = document.getElementById('mapTitle');
+      if (selectedCountry) {
+        titleEl.textContent = 'Units Sold — ' + selectedCountry;
+      } else {
+        titleEl.textContent = 'Units Sold by Country';
+      }
+    }
+
+    function focusMap(country) {
+      if (!leafMap) return;
+      if (country && COUNTRY_VIEW[country]) {
+        const v = COUNTRY_VIEW[country];
+        leafMap.flyTo(v.center, v.zoom, { duration: 0.8 });
+      } else {
+        leafMap.flyTo(WORLD_VIEW.center, WORLD_VIEW.zoom, { duration: 0.8 });
+      }
+      updateMapMarkers();
+    }
+
+    // Patch selectCountry & clearCountry to also update map
+    const _origSelectCountry = selectCountry;
+    selectCountry = function(name) {
+      if(selectedCountry===name) { clearCountry(); return; }
+      selectedCountry = name;
+      const badge = document.getElementById('badge-country');
+      const label = document.getElementById('badge-country-label');
+      label.textContent = name;
+      badge.classList.add('show');
+      updateKPI(); updateChart(); updateCatTable(); updateCountryTable(); updateDS(); updateInsight();
+      focusMap(name);
+    };
+
+    const _origClearCountry = clearCountry;
+    clearCountry = function() {
+      selectedCountry = null;
+      document.getElementById('badge-country').classList.remove('show');
+      refresh();
+      focusMap(null);
+    };
+
+    refresh();
+    initMap();
+
+    </script>
+    </body>
+    </html>
